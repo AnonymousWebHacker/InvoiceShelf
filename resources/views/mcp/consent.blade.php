@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8">
-    <title>{{ $t('mcp.consent.page_title') }} · InvoiceShelf</title>
+    <title>{{ $t('mcp.consent.page_title') }} · {{ $admin_page_title ?: 'InvoiceShelf' }}</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="robots" content="noindex">
     @include('partials.site-favicon')
@@ -24,7 +24,7 @@
 <body class="min-h-screen bg-surface-tertiary bg-glass-gradient font-base theme-{{ $theme }}">
     <main class="relative flex min-h-screen flex-col items-center justify-center px-4 py-12 sm:px-6">
         <div class="mb-8 flex items-center justify-center gap-3">
-            <img src="/favicons/android-chrome-192x192.png" alt="" class="h-10 w-10 rounded-lg">
+            <img src="{{ $login_page_logo ? asset('storage/'.$login_page_logo) : asset('favicons/android-chrome-192x192.png') }}" alt="" class="h-10 w-10 rounded-lg">
             <span class="text-xl font-semibold text-heading">InvoiceShelf</span>
         </div>
 

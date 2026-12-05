@@ -1,10 +1,10 @@
 <template>
-  <div class="flex flex-col items-center justify-center h-screen">
-    <MainLogo
-      class="w-auto h-10 mb-6 text-heading"
-      alt="InvoiceShelf Logo"
-    />
-    <div class="flex space-x-1.5">
+  <div class="flex flex-col items-center justify-center h-screen" role="status">
+    <img v-if="logo" :src="logo" alt="" class="mb-3 h-12 max-w-48 object-contain" />
+    <p v-if="serviceName" class="mb-6 text-lg font-semibold text-heading">{{ serviceName }}</p>
+    <MainLogo v-else-if="!logo" class="w-auto h-10 mb-6 text-heading" aria-hidden="true" />
+    <span class="sr-only">{{ $t('general.loading') }}</span>
+    <div class="flex space-x-1.5" aria-hidden="true">
       <span class="loader-dot" />
       <span class="loader-dot delay-150" />
       <span class="loader-dot delay-300" />
@@ -13,14 +13,17 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+import { assetUrl } from '@/scripts/config/runtime'
+import { useGlobalStore } from '@/scripts/stores/global.store'
 import MainLogo from '@/scripts/components/icons/MainLogo.vue'
 
-interface Props {
-  showBgOverlay?: boolean
-}
+const globalStore = useGlobalStore()
+const serviceName = computed(() => globalStore.globalSettings?.admin_page_title || window.service_name)
+const logo = computed(() => {
+  const path = globalStore.globalSettings?.admin_portal_logo
 
-withDefaults(defineProps<Props>(), {
-  showBgOverlay: false,
+  return path ? assetUrl('/storage/' + path) : window.login_page_logo
 })
 </script>
 

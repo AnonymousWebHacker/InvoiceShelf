@@ -72,6 +72,7 @@ class ClientManifestService
     private function branding(): array
     {
         $stored = Setting::getSettings([
+            'admin_page_title',
             'login_page_logo',
             'login_page_heading',
             'login_page_description',
@@ -79,6 +80,7 @@ class ClientManifestService
         ]);
 
         return [
+            'service_name' => $stored->get('admin_page_title'),
             'login_page_logo' => $this->storageUrl($stored->get('login_page_logo')),
             'login_page_heading' => $stored->get('login_page_heading'),
             'login_page_description' => $stored->get('login_page_description'),

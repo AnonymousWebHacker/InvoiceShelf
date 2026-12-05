@@ -32,6 +32,7 @@ export interface ClientManifestModule {
 }
 
 export interface ClientManifestBranding {
+  service_name?: string | null
   login_page_logo: string | null
   login_page_heading: string | null
   login_page_description: string | null

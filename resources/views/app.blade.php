@@ -57,6 +57,8 @@
         window.customer_page_title = "{{$customer_page_title}}"
 
         @endif
+        window.service_name = @json($admin_page_title ?? null);
+
         @if(isset($login_page_logo))
 
         window.login_page_logo = "/storage/{{$login_page_logo}}"

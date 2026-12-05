@@ -185,6 +185,7 @@ function withTimeout<T>(work: Promise<T>, timeoutMs: number): Promise<T> {
 function applyBranding(manifest: ClientManifest): void {
   const branding = manifest.branding ?? {}
 
+  window.service_name = branding.service_name
   window.login_page_logo = branding.login_page_logo ?? undefined
   window.login_page_heading = branding.login_page_heading ?? undefined
   window.login_page_description = branding.login_page_description ?? undefined
