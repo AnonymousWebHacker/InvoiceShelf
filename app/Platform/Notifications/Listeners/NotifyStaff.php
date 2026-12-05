@@ -265,7 +265,7 @@ class NotifyStaff
             ],
             variant: $actor ? 'recorded' : 'online',
             url: "/admin/payments/{$payment->id}/view",
-        ), except: $actor ? [(int) $actor->id] : []);
+        ), except: $actor ? [(int) $actor->id] : [], preferredType: $event->settledSingleInvoice ? 'invoice_paid' : null);
     }
 
     public function invoicePaid(InvoicePaid $event): void

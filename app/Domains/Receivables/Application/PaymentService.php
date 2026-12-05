@@ -12,6 +12,7 @@ use App\Domains\Receivables\Contracts\PaymentNumberAssigner;
 use App\Domains\Receivables\Contracts\PaymentPdfDataProvider;
 use App\Domains\Receivables\Events\PaymentRecorded;
 use App\Domains\Receivables\Models\Payment;
+use App\Domains\Sales\Models\Invoice;
 use App\Platform\Mail\Contracts\MailConfigurator;
 use App\Platform\Pdf\Facades\Pdf;
 use App\Platform\Pdf\Rendering\PdfMetadata;
@@ -42,7 +43,11 @@ class PaymentService implements PaymentPdfDataProvider
         array $allocations = [],
         ?iterable $customFields = null,
     ): Payment {
-        $payment = DB::transaction(function () use ($attributes, $allocations, $customFields): Payment {
+        // A customer paying in the portal is not a staff actor.
+        $actor = Auth::user();
+        $actorId = $actor instanceof User ? (int) $actor->getKey() : null;
+
+        [$payment, $settledSingleInvoice] = DB::transaction(function () use ($attributes, $allocations, $customFields, $actorId): array {
             $companyCurrency = CompanySetting::getSetting('currency', $attributes['company_id']);
             $sameCurrency = (string) ($attributes['currency_id'] ?? '') === (string) $companyCurrency;
 
@@ -74,14 +79,22 @@ class PaymentService implements PaymentPdfDataProvider
                 $this->customFieldValueWriter->attach($payment, $customFields);
             }
 
-            return $payment;
+            $settledSingleInvoice = false;
+            if ($actorId === null && count($allocations) === 1) {
+                $allocation = reset($allocations);
+                $settledSingleInvoice = (int) $allocation['amount'] === (int) $payment->amount
+                    && $payment->invoices()->where('paid_status', Invoice::STATUS_PAID)->exists();
+            }
+
+            return [$payment, $settledSingleInvoice];
         });
 
-        // Only a staff member counts as whoever recorded it: inside the
-        // customer portal the signed-in account is the customer paying.
-        $actor = Auth::user();
-        $actorId = $actor instanceof User ? (int) $actor->getKey() : null;
-        DB::afterCommit(fn () => PaymentRecorded::dispatch((int) $payment->id, (int) $payment->company_id, $actorId));
+        DB::afterCommit(fn () => PaymentRecorded::dispatch(
+            (int) $payment->id,
+            (int) $payment->company_id,
+            $actorId,
+            $settledSingleInvoice,
+        ));
 
         return $this->loadPayment($payment);
     }

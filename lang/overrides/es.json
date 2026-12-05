@@ -1,6 +1,10 @@
 {
   "administration": {
-    "settings": { "title": "Ajustes globales" },
+    "settings": {
+    "roles": {
+      "preset": "Predefinido",
+      "preset_hint": "Este rol se configura en Administración → Ajustes globales → Roles predefinidos. Puedes asignarlo desde la empresa o crear un rol propio con otros permisos."
+    }, "title": "Ajustes globales" },
     "users": { "title": "Usuarios", "new_user": "Nuevo usuario", "edit_user": "Editar usuario", "company": "Empresa", "role": "Rol", "add_company": "Añadir empresa", "no_users": "No se encontraron usuarios", "list_description": "Consulta los usuarios de la instancia." },
     "companies": {
       "title": "Empresas",

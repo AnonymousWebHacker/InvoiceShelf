@@ -170,3 +170,7 @@ The **Today** preset groups documents by their recorded hour in the browser's
 time zone. Each document still belongs to its accounting date. Entries recorded
 on a different day, or without a creation timestamp, appear under **No recorded
 hour** so the chart and daily totals still reconcile.
+
+When an online payment fully settles one invoice, staff who subscribe to both
+notices receive **Invoice paid** on their shared channels. The payment notice
+still goes to recipients and channels that only receive payment updates.

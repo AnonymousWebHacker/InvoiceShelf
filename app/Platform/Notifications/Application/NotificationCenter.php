@@ -42,13 +42,17 @@ class NotificationCenter
      * member of the company.
      *
      * @param  list<int>  $except  people not to tell, such as whoever did it
+     * @param  ?string  $preferredType  another notice already sent for the same action, preferred on each shared channel
      * @return int how many people it was sent to
      */
-    public function send(NotificationMessage $message, ?User $to = null, array $except = []): int
+    public function send(NotificationMessage $message, ?User $to = null, array $except = [], ?string $preferredType = null): int
     {
         $type = $this->catalogue->get($message->type);
         $companyLocale = $this->companyLocale($message->companyId);
         $companyDefaults = $this->companyDefaults->for($message->companyId);
+        $preferredRecipients = $preferredType === null ? collect() : $this->recipients(
+            $this->catalogue->get($preferredType), $message, $to,
+        )->keyBy('id');
         $sent = 0;
 
         foreach ($this->recipients($type, $message, $to) as $user) {
@@ -57,6 +61,11 @@ class NotificationCenter
             }
 
             $channels = $this->preferences->channels($user, $type->key, $message->companyId, $companyDefaults);
+
+            if ($preferredRecipients->has($user->id)) {
+                $preferredChannels = $this->preferences->channels($user, $preferredType, $message->companyId, $companyDefaults);
+                $channels = array_values(array_diff($channels, $preferredChannels));
+            }
 
             if ($channels === []) {
                 continue;

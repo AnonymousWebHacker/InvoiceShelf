@@ -16,5 +16,6 @@ class PaymentRecorded
         public readonly int $paymentId,
         public readonly int $companyId,
         public readonly ?int $actorId,
+        public readonly bool $settledSingleInvoice = false,
     ) {}
 }

@@ -139,6 +139,20 @@ test('a payment taken while a customer is signed in is told as an online payment
     Event::assertDispatched(PaymentRecorded::class, fn (PaymentRecorded $event): bool => $event->actorId === null);
 });
 
+test('an online payment settling one invoice sends one notice on each shared channel', function () {
+    Notification::fake();
+    $invoice = sentInvoice($this, 10000);
+    $payload = app(PaymentComposer::class)->payment(['allocations' => [['invoice_id' => $invoice->id]]], $this->companyId, null);
+    $attributes = PaymentAttributes::fromInput($payload, $this->companyId, (int) $this->owner->id);
+    Auth::shouldUse('customer');
+    Auth::guard('customer')->setUser($this->customer);
+
+    app(PaymentService::class)->create($attributes, $payload['allocations']);
+
+    expect(noticesOfType('invoice_paid'))->toHaveCount(1)
+        ->and(noticesOfType('payment_received'))->toHaveCount(0);
+});
+
 test('a part payment does not say the invoice is paid', function () {
     Notification::fake();
     $invoice = sentInvoice($this, 10000);
