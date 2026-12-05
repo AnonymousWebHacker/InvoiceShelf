@@ -70,7 +70,8 @@ IDs of the test company and customer. With a compatible, enabled module and
 receiver, sending that customer's PEN invoice directly to their saved email
 includes a simulated Yape checkout and the PDF. Both settings default to
 disabled. Use a mailbox you control. Enable PHP `mbstring` for the web
-process and CLI to render and verify the email.
+process and CLI to render and verify the email. With dompdf, enable PHP `gd`
+as well when printing the payment QR in the PDF.
 
 Optional official modules can add specialised features without making the core
 application heavier.
