@@ -565,8 +565,8 @@ class User extends Authenticatable implements HasMedia
      * Decide whether a navigation entry's requirements are met.
      *
      * Entries reserved for the platform administrator are settled by that gate
-     * alone. Owners of the active company clear everything else. Everyone else
-     * needs the named ability, checked against the entry's subject model first
+     * alone. Ownership is required for entries reserved for the company owner.
+     * Other entries check the named ability against the subject model first
      * and against the bare ability afterwards; an entry naming no ability at
      * all is open.
      */
@@ -586,12 +586,8 @@ class User extends Authenticatable implements HasMedia
             return $this->canManageCompanyProfile((int) request()->header('company'));
         }
 
-        if ($this->isOwner()) {
-            return true;
-        }
-
         if ($meta['owner_only']) {
-            return false;
+            return $this->isOwner();
         }
 
         if (! empty($meta['any_abilities'])) {

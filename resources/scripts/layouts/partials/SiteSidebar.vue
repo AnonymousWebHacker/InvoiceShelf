@@ -14,17 +14,19 @@
     >
       <router-link
         :to="homeLink"
-        class="flex items-center rounded-md focus-visible:outline-2"
+        class="flex min-w-0 items-center rounded-md focus-visible:outline-2"
         :aria-label="$t('navigation.dashboard')"
       >
         <img
-          v-if="adminLogo && !isRail"
+          v-if="adminLogo"
           :src="adminLogo"
           alt=""
-          class="object-contain w-auto h-7 max-w-44"
+          class="object-contain w-auto h-7"
+          :class="isRail ? 'max-w-9' : serviceName ? 'max-w-16' : 'max-w-44'"
         />
-        <MainLogoMark v-else-if="isRail" class="w-8 h-8" />
+        <MainLogoMark v-else-if="isRail || serviceName" class="w-8 h-8" />
         <MainLogo v-else class="w-auto h-7 text-chrome-fg" />
+        <span v-if="serviceName && !isRail" class="ms-2 truncate font-semibold">{{ serviceName }}</span>
       </router-link>
       <button
         v-if="isDesktop"
@@ -167,6 +169,8 @@ const homeLink = computed<string>(() => {
 const showGroupLabels = computed<boolean>(() => {
   return globalStore.globalSettings?.show_sidebar_group_labels === 'YES'
 })
+
+const serviceName = computed(() => globalStore.globalSettings?.admin_page_title)
 
 const adminLogo = computed<string | false>(() => {
   if (globalStore.globalSettings?.admin_portal_logo) {

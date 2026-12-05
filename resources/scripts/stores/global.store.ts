@@ -296,16 +296,16 @@ export const useGlobalStore = defineStore('global', () => {
   }
 
   async function updateGlobalSettings(params: {
-    data: GlobalSettingsPayload
+    data: GlobalSettingsPayload | FormData
     message?: string
   }): Promise<void> {
     try {
-      await settingService.updateGlobalSettings(params.data)
+      const saved = await settingService.updateGlobalSettings(params.data)
 
       if (globalSettings.value) {
         Object.assign(
           globalSettings.value,
-          params.data.settings
+          saved[0]
         )
       }
 

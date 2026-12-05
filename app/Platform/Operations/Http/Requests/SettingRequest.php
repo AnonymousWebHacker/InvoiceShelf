@@ -31,7 +31,7 @@ class SettingRequest extends FormRequest
         return [
             'settings' => [
                 'bail',
-                'required',
+                'required_without:service_logo',
                 'array',
                 function (string $attribute, mixed $value, Closure $fail): void {
                     $refused = array_diff(array_keys($value), Setting::SHELL_SETTINGS);
@@ -41,6 +41,10 @@ class SettingRequest extends FormRequest
                     }
                 },
             ],
+            'settings.admin_page_title' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'settings.admin_portal_logo' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'settings.login_page_logo' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'service_logo' => ['sometimes', 'file', 'mimes:png,jpg,jpeg,webp', 'dimensions:max_width=2048,max_height=2048', 'max:1024'],
         ];
     }
 }

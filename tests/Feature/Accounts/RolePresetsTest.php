@@ -190,7 +190,7 @@ describe('the super administrator', function () {
         expect($copy->title)->toBe('Team lead')->and(heldAbilities($copy))->toBe(['view-invoice']);
     });
 
-    test('cannot change or remove the Owner preset', function () {
+    test('cannot rename or remove the Owner preset', function () {
         $owner = RolePreset::query()->where('key', 'owner')->firstOrFail();
 
         putJson("api/v1/super-admin/role-presets/{$owner->id}", ['title' => 'Boss', 'abilities' => ['view-invoice']])
@@ -199,19 +199,22 @@ describe('the super administrator', function () {
             ->assertUnprocessable()->assertJsonPath('error', 'role_preset_locked');
     });
 
-    test('edits the Owner menu without changing the preset permissions or title', function () {
+    test('edits Owner permissions and menu visibility', function () {
         $owner = RolePreset::query()->where('key', 'owner')->firstOrFail();
         $visibility = RolePreset::settingsMenuDefaults(true);
         $visibility['preferences'] = false;
         $visibility['exchange_rate'] = true;
 
         putJson("api/v1/super-admin/role-presets/{$owner->id}", [
-            'title' => 'Ignored title',
+            'title' => 'Owner',
             'abilities' => ['view-invoice'],
             'settings_menu' => $visibility,
         ])->assertOk()
             ->assertJsonPath('data.title', 'Owner')
-            ->assertJsonPath('data.settings_menu', $visibility);
+            ->assertJsonPath('data.settings_menu', $visibility)
+            ->assertJsonPath('data.abilities', ['view-invoice']);
+
+        expect(heldAbilities(presetCopy($this->company, 'owner')))->toBe(['view-invoice']);
 
         $member = presetMember($this->company, 'owner');
         Sanctum::actingAs($member, ['*']);

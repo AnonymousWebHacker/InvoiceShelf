@@ -5,12 +5,12 @@ namespace App\Domains\Accounts\Application\Exceptions;
 use RuntimeException;
 
 /**
- * The Owner preset always holds every ability and cannot be changed or removed.
+ * The Owner preset keeps its built-in identity.
  */
 class RolePresetLocked extends RuntimeException
 {
     public function __construct()
     {
-        parent::__construct('The Owner preset cannot be changed or removed.');
+        parent::__construct('The Owner preset cannot be renamed or removed.');
     }
 }

@@ -37,9 +37,7 @@ class RolePresetsController extends Controller
             DB::transaction(function () use ($request, $rolePreset): void {
                 $visibility = $request->validated('settings_menu');
 
-                if (! $rolePreset->isOwner() || $visibility === null) {
-                    $this->presets->update($rolePreset, $request->validated('title'), $request->validated('abilities'));
-                }
+                $this->presets->update($rolePreset, $request->validated('title'), $request->validated('abilities'));
 
                 if ($visibility !== null) {
                     $rolePreset->setSettingsMenu($visibility);

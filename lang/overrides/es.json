@@ -44,8 +44,35 @@
     "create_description": "Completa el registro para empezar"
   },
   "settings": {
+    "menu_title": { "appearance": "Apariencia", "role_presets": "Roles predefinidos" },
+    "appearance": {
+      "title": "Apariencia",
+      "description": "Personaliza el nombre del servicio, el logotipo y el menú lateral.",
+      "service_name": "Nombre del servicio",
+      "service_logo": "Logotipo del servicio",
+      "logo_requirements": "PNG, JPG o WebP, hasta 1 MB y 2048 píxeles por lado.",
+      "restore_logo": "Usar logotipo predeterminado",
+      "sidebar_group_labels": "Mostrar los títulos de las secciones del menú",
+      "sidebar_group_labels_desc": "Muestra títulos como Administración y Módulos. Ventas y Compras siempre tienen título para distinguir sus opciones de pagos."
+    },
     "role_presets": {
-      "owner_hint": "Owner conserva todos sus permisos. Puedes cambiar qué ajustes se muestran en su menú.",
+      "title": "Roles predefinidos",
+      "description": "Estos roles están disponibles en todas las empresas. Los propietarios pueden asignarlos y los cambios se gestionan desde esta pantalla.",
+      "add": "Añadir rol predefinido",
+      "edit": "Editar rol predefinido",
+      "view": "Ver rol predefinido",
+      "name": "Nombre",
+      "permissions": "Permisos",
+      "permission_count": "{count} permiso | {count} permisos",
+      "built_in": "Incluido",
+      "applies_everywhere": "Al guardar, este rol se actualiza en todas las empresas.",
+      "created": "Rol creado en todas las empresas",
+      "updated": "Rol actualizado en todas las empresas",
+      "deleted": "Rol eliminado de todas las empresas",
+      "confirm_delete": "El rol se eliminará de todas las empresas. Esta acción es irreversible.",
+      "in_use": "El rol está asignado a miembros o invitaciones pendientes.",
+      "locked": "El rol Owner debe conservar su nombre y permanecer disponible.",
+      "owner_hint": "Los permisos y el menú de Owner se aplican a todas las empresas.",
       "settings_menu": "Menú de ajustes de la empresa",
       "settings_menu_hint": "Elige los enlaces que se muestran para este rol. El acceso depende de los permisos del usuario.",
       "menu_company_info": "Información de la empresa",
@@ -66,7 +93,6 @@
       "company_delete_error": "No se pudo eliminar la empresa."
     }
   },
-  "dashboard": { "cashflow": { "hour": "Hora", "no_hour": "Sin hora de registro" } },
   "invoices": { "paid_status": "Estado de pago" },
   "members": { "edit_member": "Editar miembro", "updated_message": "Miembro actualizado" },
   "customers": { "full_name": "Nombre y apellidos", "applied": "Importe aplicado" },
@@ -251,6 +277,7 @@
     "available_credits": "Créditos disponibles"
   },
   "dashboard": {
+    "cashflow": { "hour": "Hora", "no_hour": "Sin hora de registro" },
     "receivables": {
       "title": "Por cobrar"
     },

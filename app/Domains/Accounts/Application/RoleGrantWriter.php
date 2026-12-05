@@ -60,7 +60,7 @@ class RoleGrantWriter
 
     /**
      * Grant the whole catalogue, module abilities included, revoking nothing.
-     * The owner role is always handed everything.
+     * Used for the Owner preset with default permissions.
      */
     public function grantAll(Role $role): void
     {

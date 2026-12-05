@@ -119,7 +119,7 @@ async function save(): Promise<void> {
         </label>
       </fieldset>
 
-      <AbilityMatrix v-model="abilities" :abilities="catalogue" :readonly="readonly" :error="abilitiesError" />
+      <AbilityMatrix v-model="abilities" :abilities="catalogue" :error="abilitiesError" />
 
       <div class="z-0 flex justify-end p-4 border-t border-solid border-line-default">
         <BaseButton

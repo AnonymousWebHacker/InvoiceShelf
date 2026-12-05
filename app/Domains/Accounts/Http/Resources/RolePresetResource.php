@@ -8,8 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * A role preset for the super administrator's editor. The Owner preset lists
- * the whole catalogue, which is what it always holds.
+ * A role preset for the super administrator's editor.
  *
  * @mixin RolePreset
  */
@@ -30,7 +29,7 @@ class RolePresetResource extends JsonResource
             'is_owner' => $preset->isOwner(),
             'role_name' => $preset->roleName(),
             'settings_menu' => $preset->settingsMenu(),
-            'abilities' => $preset->isOwner()
+            'abilities' => $preset->isOwner() && $preset->abilities === null
                 ? array_column(app(AbilityCatalog::class)->all(), 'ability')
                 : ($preset->abilities ?? []),
         ];

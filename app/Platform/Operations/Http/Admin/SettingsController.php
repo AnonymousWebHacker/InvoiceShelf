@@ -37,7 +37,14 @@ class SettingsController extends Controller
     {
         $this->authorize('manage settings');
 
-        $settings = $request->input('settings');
+        $settings = $request->input('settings', []);
+
+        if ($request->hasFile('service_logo')) {
+            $path = $request->file('service_logo')->store('branding', 'public');
+            abort_if($path === false, 500);
+            $settings['admin_portal_logo'] = $path;
+            $settings['login_page_logo'] = $path;
+        }
 
         Setting::setSettings($settings);
 

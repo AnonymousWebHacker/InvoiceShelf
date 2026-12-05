@@ -24,7 +24,7 @@ use Silber\Bouncer\Database\Role;
  * A preset's copies follow it: creating a preset hands it to every company,
  * editing one rewrites every copy, and a new company is given all of them.
  * The Owner preset is the `owner` role every company already has; it always
- * holds the whole catalogue and cannot be changed or removed.
+ * defaults to the whole catalogue and cannot be removed.
  */
 class RolePresetService
 {
@@ -36,7 +36,7 @@ class RolePresetService
     /**
      * The presets, Owner first, then in the order they were made. The Owner
      * preset is always there, stored or not, so a company is never set up
-     * without an owner role holding every ability.
+     * without an owner role.
      *
      * @return Collection<int, RolePreset>
      */
@@ -128,7 +128,7 @@ class RolePresetService
      */
     public function update(RolePreset $preset, string $title, array $abilities): RolePreset
     {
-        if ($preset->isOwner()) {
+        if ($preset->isOwner() && $title !== $preset->title) {
             throw new RolePresetLocked;
         }
 
@@ -138,6 +138,9 @@ class RolePresetService
         $preset->update([
             'title' => $title,
             'abilities' => array_values(array_unique([...$this->settle($abilities), ...$kept])),
+            'applied_defaults' => $preset->isOwner()
+                ? array_values(array_unique([...($preset->applied_defaults ?? []), ...$catalogue]))
+                : $preset->applied_defaults,
         ]);
 
         $this->syncPreset($preset);
@@ -228,7 +231,7 @@ class RolePresetService
 
             DB::transaction(function () use ($preset, $listed, $new): void {
                 $preset->update([
-                    'abilities' => $preset->isOwner()
+                    'abilities' => $preset->isOwner() && $preset->abilities === null
                         ? null
                         : array_values(array_unique([...($preset->abilities ?? []), ...$this->settle($new)])),
                     'applied_defaults' => array_values(array_unique([...($preset->applied_defaults ?? []), ...$listed])),
@@ -241,23 +244,6 @@ class RolePresetService
         }
 
         return $offered;
-    }
-
-    /**
-     * A module was switched on: hand its abilities to every copy of a preset
-     * that lists them. The owner copies already have them.
-     *
-     * @param  list<string>  $abilities
-     */
-    public function grantListed(array $abilities): void
-    {
-        foreach ($this->all() as $preset) {
-            if ($preset->isOwner() || array_intersect($abilities, $preset->abilities ?? []) === []) {
-                continue;
-            }
-
-            $this->syncPreset($preset);
-        }
     }
 
     /**
@@ -290,7 +276,7 @@ class RolePresetService
             $role->save();
         }
 
-        $preset->isOwner()
+        $preset->isOwner() && $preset->abilities === null
             ? $this->grants->grantAll($role)
             : $this->grants->sync($role, $preset->abilities ?? []);
     }

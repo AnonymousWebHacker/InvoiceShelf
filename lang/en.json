@@ -1341,7 +1341,11 @@
     },
     "appearance": {
       "title": "Appearance",
-      "description": "Customize how the application looks and feels.",
+      "description": "Customize the service name, logo and sidebar.",
+      "service_name": "Service name",
+      "service_logo": "Service logo",
+      "logo_requirements": "PNG, JPG or WebP, up to 1 MB and 2048 pixels per side.",
+      "restore_logo": "Use default logo",
       "sidebar_group_labels": "Show additional sidebar group labels",
       "sidebar_group_labels_desc": "Show section headers such as Administration and Modules. Sales and Purchases are always labelled to distinguish their Payments entries."
     },
@@ -1818,7 +1822,7 @@
       "permissions": "Permissions",
       "permission_count": "{count} permission | {count} permissions",
       "built_in": "Built-in",
-      "owner_hint": "Owner always keeps every permission. You can change which settings appear in its menu.",
+      "owner_hint": "Owner permissions and menu settings apply to every company.",
       "settings_menu": "Company settings menu",
       "settings_menu_hint": "Choose which links appear for this preset. Access still depends on the user's permissions.",
       "menu_company_info": "Company information",
@@ -1831,7 +1835,7 @@
       "deleted": "Preset removed from every company",
       "confirm_delete": "The preset is removed from every company. This cannot be undone.",
       "in_use": "Members hold this preset or invitations offer it, so it cannot be removed yet.",
-      "locked": "The Owner preset cannot be changed or removed."
+      "locked": "The Owner preset cannot be renamed or removed."
     },
     "exchange_rate": {
       "exchange_rate": "Exchange Rate",

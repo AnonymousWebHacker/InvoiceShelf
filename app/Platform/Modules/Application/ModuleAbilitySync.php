@@ -3,7 +3,6 @@
 namespace App\Platform\Modules\Application;
 
 use App\Domains\Accounts\Application\RolePresetService;
-use App\Domains\Accounts\Models\Company;
 use Illuminate\Support\Str;
 use InvoiceShelf\Modules\Registry;
 use Nwidart\Modules\Facades\Module;
@@ -15,53 +14,47 @@ use Silber\Bouncer\Database\Models;
  *
  * A module's abilities are namespaced `{slug}:{ability}` and never subject to a
  * model, so the slug is the only handle needed to find them again. Enabling a
- * module hands its abilities to every company's `owner` role, and to the copies
- * of any role preset the super administrator gave them to; uninstalling it
+ * module hands its abilities to the default Owner and to the copies of
+ * any role preset the super administrator gave them to; uninstalling it
  * takes the ability rows away entirely. Disabling deliberately does neither:
  * the grants stay put so a module switched back on finds its permissions the
  * way its owners left them.
  */
 class ModuleAbilitySync
 {
-    /** The role every company is created with, which always holds every ability. */
-    private const OWNER_ROLE = 'owner';
-
     /**
-     * Grant a module's abilities to every company's owner role.
-     *
-     * Bouncer's own writes are idempotent -- the ability row is found or
-     * created, and an already-associated ability is diffed away before the
-     * pivot insert -- so repeating an enable changes nothing.
+     * Grant the registered abilities to copies of the presets that hold them.
      *
      * @param  list<array{ability: string, name: string, model: null, depends_on: list<string>, owner_only: bool}>  $entries
      */
     public function grant(string $slug, array $entries): void
     {
-        if ($entries === []) {
+        $names = array_column($entries, 'ability');
+
+        if ($names === []) {
             return;
         }
 
-        foreach (Company::query()->pluck('id') as $companyId) {
-            BouncerFacade::scope()->onceTo($companyId, function () use ($companyId, $entries): void {
-                $owner = Models::role()->newQuery()
-                    ->where('name', self::OWNER_ROLE)
-                    ->where('scope', $companyId)
-                    ->first();
+        $presets = app(RolePresetService::class);
 
-                if ($owner === null) {
-                    return;
-                }
+        foreach ($presets->all() as $preset) {
+            $wanted = $preset->isOwner() && $preset->abilities === null
+                ? $names
+                : array_values(array_intersect($names, $preset->abilities ?? []));
 
-                foreach ($entries as $entry) {
-                    BouncerFacade::allow($owner)->to($entry['ability']);
-                }
-            });
+            if ($wanted === []) {
+                continue;
+            }
+
+            foreach ($presets->copies($preset) as $role) {
+                BouncerFacade::scope()->onceTo(
+                    (int) $role->scope,
+                    fn () => BouncerFacade::allow($role)->to($wanted, null),
+                );
+            }
         }
 
         BouncerFacade::refresh();
-
-        // Role presets that list any of these abilities get them too.
-        app(RolePresetService::class)->grantListed(array_column($entries, 'ability'));
     }
 
     /**

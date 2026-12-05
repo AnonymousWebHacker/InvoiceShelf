@@ -39,7 +39,7 @@ export const settingService = {
     return data
   },
 
-  async updateGlobalSettings(payload: GlobalSettingsPayload): Promise<{ success: boolean }> {
+  async updateGlobalSettings(payload: GlobalSettingsPayload | FormData): Promise<{ success: boolean; 0: GlobalSettingsPayload['settings'] }> {
     const { data } = await client.post(API.SETTINGS, payload)
     return data
   },

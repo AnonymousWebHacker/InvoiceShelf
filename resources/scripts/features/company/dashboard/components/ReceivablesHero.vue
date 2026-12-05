@@ -24,9 +24,9 @@
               class="flex items-center justify-center w-9 h-9 rounded-xl bg-chrome-fg/12 ring-1 ring-inset ring-chrome-fg/15 text-chrome-fg"
               aria-hidden="true"
             >
-              <BaseIcon name="WalletIcon" class="w-5 h-5" />
+              <BaseIcon name="BanknotesIcon" class="w-5 h-5" />
             </span>
-            {{ $t('dashboard.receivables.title') }}
+            {{ $t('dashboard.highlights.receipts') }}
           </h2>
 
           <router-link
@@ -53,26 +53,23 @@
           </router-link>
 
           <p class="col-span-2 mt-3 font-semibold leading-none tracking-tight text-[2.25rem] sm:text-[2.5rem] md:mt-4 md:text-[3.25rem]">
-            <BaseFormatMoney
-              :amount="summary.outstanding"
-              :currency="companyStore.selectedCompanyCurrency"
-              proportional
-            />
+            <BaseFormatMoney :amount="displayAmounts.receipts" :currency="companyStore.selectedCompanyCurrency" proportional aria-hidden="true" />
+            <BaseFormatMoney :amount="amounts.receipts" :currency="companyStore.selectedCompanyCurrency" class="sr-only" />
           </p>
-          <p v-if="summary.outstanding > 0" class="col-span-2 mt-2 text-sm md:mt-3 text-chrome-fg/75">
-            {{ $t('dashboard.receivables.on_invoices', { count: summary.outstanding_count }, summary.outstanding_count) }}
-          </p>
-          <!-- A company with no invoices yet is told how this fills up, not that nothing is owed -->
-          <p v-else class="col-span-2 mt-2 text-sm md:mt-3 text-chrome-fg/75">
-            {{ isFirstRun ? $t('dashboard.receivables.first_invoice_hint') : $t('dashboard.receivables.nothing_owed') }}
+          <p class="col-span-2 mt-2 text-sm md:mt-3 text-chrome-fg/75">
+            {{ $t('dashboard.highlights.period') }}
           </p>
         </div>
 
         <dl class="grid gap-4 border-t border-chrome-fg/20 pt-4 sm:grid-cols-2 xl:border-s xl:border-t-0 xl:ps-6 xl:pt-0">
           <div v-for="highlight in highlights" :key="highlight.key" class="min-w-0">
-            <dt class="text-sm font-medium text-chrome-fg/80">{{ highlight.label }}</dt>
+            <dt class="flex items-center gap-2 text-sm font-medium text-chrome-fg/80">
+              <BaseIcon :name="highlight.icon" class="w-5 h-5" aria-hidden="true" />
+              {{ highlight.label }}
+            </dt>
             <dd class="mt-2 break-words text-2xl font-semibold tracking-tight md:text-3xl">
-              <BaseFormatMoney :amount="highlight.amount" :currency="companyStore.selectedCompanyCurrency" proportional />
+              <BaseFormatMoney :amount="displayAmounts[highlight.key]" :currency="companyStore.selectedCompanyCurrency" proportional aria-hidden="true" />
+              <BaseFormatMoney :amount="amounts[highlight.key]" :currency="companyStore.selectedCompanyCurrency" class="sr-only" />
             </dd>
             <dd class="mt-1 text-xs text-chrome-fg/75">{{ highlight.detail }}</dd>
           </div>
@@ -131,7 +128,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDashboardStore } from '../store'
 import { useCompanyStore } from '@/scripts/stores/company.store'
@@ -163,9 +160,53 @@ const canCreateInvoice = computed<boolean>(() => userStore.hasAbilities(ABILITIE
 // No invoice at all yet, as for a new company
 const isFirstRun = computed<boolean>(() => loaded.value && !dashboardStore.stats.totalInvoiceCount)
 
+const amounts = computed(() => ({
+  receipts: dashboardStore.totalReceipts,
+  outstanding: summary.value.outstanding,
+  cashflow: dashboardStore.totalNetIncome,
+}))
+
+const displayAmounts = ref({ receipts: 0, outstanding: 0, cashflow: 0 })
+
+watch([loaded, amounts], ([ready, target], _, onCleanup) => {
+  if (!ready || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    displayAmounts.value = target
+    return
+  }
+
+  displayAmounts.value = { receipts: 0, outstanding: 0, cashflow: 0 }
+  const started = performance.now()
+  let frame = requestAnimationFrame(tick)
+
+  function tick(now: number): void {
+    const progress = Math.min(1, (now - started) / 650)
+    const eased = 1 - (1 - progress) ** 3
+    displayAmounts.value = {
+      receipts: Math.round(target.receipts * eased),
+      outstanding: Math.round(target.outstanding * eased),
+      cashflow: Math.round(target.cashflow * eased),
+    }
+    if (progress < 1) frame = requestAnimationFrame(tick)
+  }
+
+  onCleanup(() => cancelAnimationFrame(frame))
+}, { immediate: true })
+
 const highlights = computed(() => [
-  { key: 'receipts', label: t('dashboard.highlights.receipts'), amount: dashboardStore.totalReceipts, detail: t('dashboard.highlights.period') },
-  { key: 'cashflow', label: t('dashboard.highlights.cashflow'), amount: dashboardStore.totalNetIncome, detail: t('dashboard.highlights.cashflow_hint') },
+  {
+    key: 'outstanding' as const,
+    icon: 'WalletIcon',
+    label: t('dashboard.receivables.title'),
+    detail: summary.value.outstanding > 0
+      ? t('dashboard.receivables.on_invoices', { count: summary.value.outstanding_count }, summary.value.outstanding_count)
+      : t(isFirstRun.value ? 'dashboard.receivables.first_invoice_hint' : 'dashboard.receivables.nothing_owed'),
+  },
+  {
+    key: 'cashflow' as const,
+    icon: 'ChartBarIcon',
+    label: t('dashboard.highlights.cashflow'),
+    detail: t('dashboard.highlights.cashflow_hint'),
+  },
 ])
 
 const buckets = computed<Bucket[]>(() => {
