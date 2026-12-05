@@ -69,7 +69,8 @@ For the Payment Gateway Manager email pilot, set
 IDs of the test company and customer. With a compatible, enabled module and
 receiver, sending that customer's PEN invoice directly to their saved email
 includes a simulated Yape checkout and the PDF. Both settings default to
-disabled. Use a mailbox you control.
+disabled. Use a mailbox you control. Enable PHP `mbstring` for the web
+process and CLI to render and verify the email.
 
 Optional official modules can add specialised features without making the core
 application heavier.
