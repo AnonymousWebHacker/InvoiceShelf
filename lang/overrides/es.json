@@ -1,4 +1,6 @@
 {
+  "view_switcher": { "view": "Vista", "context_label": "{context}, vista {view}", "one_time": "Puntuales", "recurring": "Recurrentes" },
+  "reminders": { "title": "Recordatorios de pago", "customer_pause": "Pausar recordatorios de pago", "customer_pause_desc": "No se enviarán recordatorios automáticos para las facturas de este cliente." },
   "administration": {
     "settings": {
     "roles": {
@@ -17,6 +19,8 @@
     }
   },
   "navigation": {
+    "collapse_sidebar": "Contraer menú lateral",
+    "expand_sidebar": "Expandir menú lateral",
     "members": "Miembros",
     "documents": "Documentos",
     "admin": "Administración",
@@ -56,7 +60,7 @@
   "dashboard": { "cashflow": { "hour": "Hora", "no_hour": "Sin hora de registro" } },
   "invoices": { "paid_status": "Estado de pago" },
   "members": { "edit_member": "Editar miembro", "updated_message": "Miembro actualizado" },
-  "customers": { "applied": "Importe aplicado" },
+  "customers": { "full_name": "Nombre y apellidos", "applied": "Importe aplicado" },
   "payments": { "unapplied_credit": "Crédito sin aplicar" },
   "inbox": {
     "title": "Notificaciones",

@@ -10,6 +10,8 @@
     "create_description": "Complete your registration to get started"
   },
   "navigation": {
+    "collapse_sidebar": "Collapse sidebar",
+    "expand_sidebar": "Expand sidebar",
     "dashboard": "Dashboard",
     "customers": "Customers",
     "items": "Items",
@@ -358,6 +360,7 @@
     "too_long": "Pick a range of up to {years} years"
   },
   "customers": {
+    "full_name": "First and last name",
     "title": "Customers",
     "prefix": "Prefix",
     "tax_id": "Tax ID",

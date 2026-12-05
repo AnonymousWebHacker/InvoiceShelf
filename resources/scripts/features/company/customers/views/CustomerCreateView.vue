@@ -27,6 +27,9 @@ import { useEntitySaveHooks } from '@/scripts/composables/use-entity-save-hooks'
 const customerStore = useCustomerStore()
 const globalStore = useGlobalStore()
 const companyStore = useCompanyStore()
+const useServiceCustomerForm = computed(
+  () => !isEdit.value && companyStore.selectedCompany?.catalog_type === 'services'
+)
 
 const customFieldValidationScope = 'customFields'
 
@@ -233,7 +236,7 @@ async function submitCustomerData(): Promise<void> {
 
           <BaseInputGrid class="col-span-5 lg:col-span-4">
             <BaseInputGroup
-              :label="$t('customers.display_name')"
+              :label="$t(useServiceCustomerForm ? 'customers.full_name' : 'customers.display_name')"
               required
               :error="
                 v$.currentCustomer.name.$error &&
@@ -252,6 +255,7 @@ async function submitCustomerData(): Promise<void> {
             </BaseInputGroup>
 
             <BaseInputGroup
+              v-if="!useServiceCustomerForm"
               :label="$t('customers.primary_contact_name')"
               :content-loading="isFetchingInitialData"
             >
@@ -317,6 +321,7 @@ async function submitCustomerData(): Promise<void> {
             </BaseInputGroup>
 
             <BaseInputGroup
+              v-if="!useServiceCustomerForm"
               :error="
                 v$.currentCustomer.website.$error &&
                 v$.currentCustomer.website.$errors[0].$message
@@ -333,6 +338,7 @@ async function submitCustomerData(): Promise<void> {
             </BaseInputGroup>
 
             <BaseInputGroup
+              v-if="!useServiceCustomerForm"
               :label="$t('customers.prefix')"
               :error="
                 v$.currentCustomer.prefix.$error &&
@@ -351,6 +357,7 @@ async function submitCustomerData(): Promise<void> {
             </BaseInputGroup>
 
             <BaseInputGroup
+              v-if="!useServiceCustomerForm"
               :label="$t('customers.tax_id')"
               :content-loading="isFetchingInitialData"
             >
@@ -364,10 +371,10 @@ async function submitCustomerData(): Promise<void> {
           </BaseInputGrid>
         </div>
 
-        <BaseDivider class="mb-5 md:mb-8" />
+        <BaseDivider v-if="!useServiceCustomerForm" class="mb-5 md:mb-8" />
 
         <!-- Portal Access -->
-        <div class="grid grid-cols-5 gap-4 mb-8">
+        <div v-if="!useServiceCustomerForm" class="grid grid-cols-5 gap-4 mb-8">
           <h2 class="col-span-5 font-semibold text-start text-section text-heading lg:col-span-1">
             {{ $t('customers.portal_access') }}
           </h2>
@@ -452,10 +459,10 @@ async function submitCustomerData(): Promise<void> {
           </div>
         </div>
 
-        <BaseDivider class="mb-5 md:mb-8" />
+        <BaseDivider v-if="!useServiceCustomerForm" class="mb-5 md:mb-8" />
 
         <!-- Billing Address -->
-        <div class="grid grid-cols-5 gap-4 mb-8">
+        <div v-if="!useServiceCustomerForm" class="grid grid-cols-5 gap-4 mb-8">
           <h2 class="col-span-5 font-semibold text-start text-section text-heading lg:col-span-1">
             {{ $t('customers.billing_address') }}
           </h2>
@@ -587,10 +594,11 @@ async function submitCustomerData(): Promise<void> {
           </BaseInputGrid>
         </div>
 
-        <BaseDivider class="mb-5 md:mb-8" />
+        <BaseDivider v-if="!useServiceCustomerForm" class="mb-5 md:mb-8" />
 
         <!-- Billing Address Copy Button -->
         <div
+          v-if="!useServiceCustomerForm"
           class="flex items-center justify-start mb-6 md:justify-end md:mb-0"
         >
           <div class="p-1">
@@ -614,7 +622,7 @@ async function submitCustomerData(): Promise<void> {
 
         <!-- Shipping Address -->
         <div
-          v-if="customerStore.currentCustomer.shipping"
+          v-if="!useServiceCustomerForm && customerStore.currentCustomer.shipping"
           class="grid grid-cols-5 gap-4 mb-8"
         >
           <h2 class="col-span-5 font-semibold text-start text-section text-heading lg:col-span-1">

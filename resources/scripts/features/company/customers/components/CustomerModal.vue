@@ -31,6 +31,9 @@ const modalStore = useModalStore()
 const estimateStore = useEstimateStore()
 const customerStore = useCustomerStore()
 const companyStore = useCompanyStore()
+const useServiceCustomerForm = computed(
+  () => !customerStore.isEdit && companyStore.selectedCompany?.catalog_type === 'services'
+)
 const globalStore = useGlobalStore()
 const invoiceStore = useInvoiceStore()
 const notificationStore = useNotificationStore()
@@ -222,7 +225,7 @@ function closeCustomerModal(): void {
           <BaseTab :title="$t('customers.basic_info')">
             <BaseInputGrid layout="one-column">
               <BaseInputGroup
-                :label="$t('customers.display_name')"
+                :label="$t(useServiceCustomerForm ? 'customers.full_name' : 'customers.display_name')"
                 required
                 :error="v$.name.$error && v$.name.$errors[0].$message"
               >
@@ -257,7 +260,7 @@ function closeCustomerModal(): void {
                 />
               </BaseInputGroup>
 
-              <BaseInputGroup :label="$t('customers.primary_contact_name')">
+              <BaseInputGroup v-if="!useServiceCustomerForm" :label="$t('customers.primary_contact_name')">
                 <BaseInput
                   v-model="customerStore.currentCustomer.contact_name"
                   type="text"
@@ -280,6 +283,7 @@ function closeCustomerModal(): void {
               </BaseInputGroup>
 
               <BaseInputGroup
+                v-if="!useServiceCustomerForm"
                 :label="$t('customers.prefix')"
                 :error="v$.prefix.$error && v$.prefix.$errors[0].$message"
                 :content-loading="isFetchingInitialData"
@@ -305,6 +309,7 @@ function closeCustomerModal(): void {
                 </BaseInputGroup>
 
                 <BaseInputGroup
+                  v-if="!useServiceCustomerForm"
                   :label="$t('customers.website')"
                   :error="v$.website.$error && v$.website.$errors[0].$message"
                 >
@@ -318,7 +323,7 @@ function closeCustomerModal(): void {
                 </BaseInputGroup>
               </BaseInputGrid>
 
-              <BaseInputGroup :label="$t('customers.tax_id')">
+              <BaseInputGroup v-if="!useServiceCustomerForm" :label="$t('customers.tax_id')">
                 <BaseInput
                   v-model="customerStore.currentCustomer.tax_id"
                   type="text"
@@ -328,7 +333,7 @@ function closeCustomerModal(): void {
             </BaseInputGrid>
           </BaseTab>
 
-          <BaseTab :title="$t('customers.portal_access')">
+          <BaseTab v-if="!useServiceCustomerForm" :title="$t('customers.portal_access')">
             <BaseInputGrid class="col-span-5 lg:col-span-4">
               <div class="md:col-span-2">
                 <p class="text-sm text-muted">
@@ -389,7 +394,7 @@ function closeCustomerModal(): void {
             </BaseInputGrid>
           </BaseTab>
 
-          <BaseTab :title="$t('customers.billing_address')">
+          <BaseTab v-if="!useServiceCustomerForm" :title="$t('customers.billing_address')">
             <BaseInputGrid layout="one-column">
               <BaseInputGroup :label="$t('customers.name')">
                 <BaseInput
@@ -491,7 +496,7 @@ function closeCustomerModal(): void {
             </BaseInputGrid>
           </BaseTab>
 
-          <BaseTab :title="$t('customers.shipping_address')">
+          <BaseTab v-if="!useServiceCustomerForm" :title="$t('customers.shipping_address')">
             <div class="grid md:grid-cols-12">
               <div class="flex justify-end col-span-12">
                 <BaseButton

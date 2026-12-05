@@ -9,8 +9,8 @@
     "
   >
     <div
-      :class="[isRail ? 'justify-center px-0' : 'px-5']"
-      class="flex items-center h-14 shrink-0"
+      :class="[isRail ? 'flex-col justify-center gap-1 py-2' : 'h-14 justify-between gap-2 pe-2 ps-5']"
+      class="flex items-center shrink-0"
     >
       <router-link
         :to="homeLink"
@@ -26,6 +26,19 @@
         <MainLogoMark v-else-if="isRail" class="w-8 h-8" />
         <MainLogo v-else class="w-auto h-7 text-chrome-fg" />
       </router-link>
+      <button
+        v-if="isDesktop"
+        v-tooltip="{ content: isRail ? $t('navigation.expand_sidebar') : $t('navigation.collapse_sidebar'), placement: flipPlacement('right') }"
+        type="button"
+        class="flex items-center justify-center w-9 h-9 transition-colors rounded-lg shrink-0 text-chrome-muted hover:text-chrome-fg hover:bg-chrome-hover"
+        :aria-label="isRail ? $t('navigation.expand_sidebar') : $t('navigation.collapse_sidebar')"
+        @click="globalStore.toggleSidebarCollapse()"
+      >
+        <BaseIcon
+          :name="isRail ? 'ChevronDoubleRightIcon' : 'ChevronDoubleLeftIcon'"
+          class="w-4 h-4"
+        />
+      </button>
     </div>
 
     <div :class="[isRail ? 'flex justify-center px-0' : 'px-3']" class="pb-2">
@@ -114,20 +127,6 @@
           </span>
         </template>
       </AccountMenu>
-
-      <button
-        v-if="isDesktop"
-        v-tooltip="{ content: isRail ? $t('general.expand') : $t('general.collapse'), placement: flipPlacement('right') }"
-        type="button"
-        class="flex items-center justify-center w-9 h-9 transition-colors rounded-lg shrink-0 text-chrome-muted hover:text-chrome-fg hover:bg-chrome-hover"
-        :aria-label="isRail ? $t('general.expand') : $t('general.collapse')"
-        @click="globalStore.toggleSidebarCollapse()"
-      >
-        <BaseIcon
-          :name="isRail ? 'ChevronDoubleRightIcon' : 'ChevronDoubleLeftIcon'"
-          class="w-4 h-4"
-        />
-      </button>
     </div>
   </aside>
 </template>
