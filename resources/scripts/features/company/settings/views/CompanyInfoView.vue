@@ -227,7 +227,25 @@ async function updateCompanyData(): Promise<void> {
           :label="$t('settings.company_info.yape_qr')"
           :error="qrError"
         >
-          <input id="company-yape-qr" type="file" accept="image/png,image/jpeg" :aria-label="$t('settings.company_info.yape_qr')" @change="selectYapeQr" />
+          <input
+            id="company-yape-qr"
+            class="peer sr-only"
+            type="file"
+            accept="image/png,image/jpeg"
+            :aria-label="$t('settings.company_info.upload_yape_qr')"
+            @change="selectYapeQr"
+          />
+          <label
+            for="company-yape-qr"
+            class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-line-default bg-surface px-3 py-2 text-sm font-medium text-heading hover:bg-hover peer-focus-visible:outline-2 peer-focus-visible:outline-primary-500"
+          >
+            <BaseIcon name="ArrowUpTrayIcon" class="size-4" />
+            {{ $t('settings.company_info.upload_yape_qr') }}
+          </label>
+          <img v-if="yapeQr" :src="yapeQr" :alt="$t('settings.company_info.yape_qr')" class="mt-2 size-24 rounded border border-line-default object-contain" />
+          <p v-else-if="yapeQr === undefined && companyStore.selectedCompany?.has_yape_qr" class="mt-2 text-sm text-body">
+            {{ $t('settings.company_info.saved_yape_qr') }}
+          </p>
           <p class="mt-1 text-sm text-muted">{{ $t('settings.company_info.yape_qr_format') }}</p>
           <BaseButton
             v-if="yapeQr || (yapeQr === undefined && companyStore.selectedCompany?.has_yape_qr)"

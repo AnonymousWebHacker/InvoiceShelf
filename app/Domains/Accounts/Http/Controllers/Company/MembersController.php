@@ -105,7 +105,7 @@ class MembersController extends Controller
             $member,
             $request->getUserPayload(),
             $request->validated('companies'),
-            $request->managedCompanyIds(),
+            $request->membershipCompanyIds(),
         );
 
         return new UserResource($member);

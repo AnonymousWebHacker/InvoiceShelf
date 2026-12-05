@@ -3,6 +3,7 @@ import { API } from '../endpoints'
 import type { PurchasePayables } from '@/scripts/types/domain/purchase'
 
 export interface DashboardParams {
+  hourly_timezone?: string
   previous_year?: number
   from_date?: string
   to_date?: string
@@ -12,7 +13,7 @@ export interface DashboardParams {
 export interface ResolvedPeriod {
   from: string
   to: string
-  granularity: 'day' | 'month'
+  granularity: 'hour' | 'day' | 'month'
 }
 
 export interface ChartData {

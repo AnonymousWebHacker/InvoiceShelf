@@ -5,9 +5,11 @@ use App\Domains\Accounts\Http\Controllers\Auth\ForgotPasswordController;
 use App\Domains\Accounts\Http\Controllers\Auth\InvitationRegistrationController;
 use App\Domains\Accounts\Http\Controllers\Auth\ResetPasswordController;
 use App\Domains\Accounts\Http\Controllers\Auth\SsoHandoffController;
+use App\Platform\Operations\Installation\Http\Controllers\LanguagesController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function (): void {
+    Route::get('languages', [LanguagesController::class, 'languages']);
     // Ten attempts a minute: password guessing, not traffic. The third
     // argument prefixes the counter: without it this shares a key with the
     // API group's own limiter and both would count the same request.

@@ -174,3 +174,10 @@ You can also help translate InvoiceShelf on
 
 InvoiceShelf is released under the
 [GNU Affero General Public License v3.0](LICENSE).
+
+### Daily cash-flow dashboard
+
+The **Today** preset groups documents by their recorded hour in the browser's
+time zone. Each document still belongs to its accounting date. Entries recorded
+on a different day, or without a creation timestamp, appear under **No recorded
+hour** so the chart and daily totals still reconcile.

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
 import { useMemberStore } from '../store'
 import { useDialogStore } from '../../../../stores/dialog.store'
 
@@ -25,7 +24,7 @@ const memberStore = useMemberStore()
 const dialogStore = useDialogStore()
 
 const { t } = useI18n()
-const route = useRoute()
+const emit = defineEmits<{ edit: [id: number] }>()
 
 function removeMember(id: number): void {
   dialogStore
@@ -59,7 +58,7 @@ function removeMember(id: number): void {
     </template>
 
     <!-- Edit Member -->
-    <BaseDropdownItem v-if="row" :to="`/admin/members/${row.id}/edit`">
+    <BaseDropdownItem v-if="row" @click="emit('edit', row.id)">
       <BaseIcon
         name="PencilIcon"
         class="w-5 h-5 me-3 text-subtle group-hover:text-muted"

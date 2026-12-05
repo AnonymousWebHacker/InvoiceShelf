@@ -153,3 +153,31 @@ test('a malformed range is refused', function (array $query, string $field) {
     'wrong format' => [['from_date' => '01/03/2026', 'to_date' => '2026-03-31'], 'from_date'],
     'over five years' => [['from_date' => '2020-01-01', 'to_date' => '2026-01-02'], 'to_date'],
 ]);
+
+test('an hourly dashboard preserves the accounting day and groups recorded local hours', function () {
+    config(['app.timezone' => 'UTC']);
+    $query = ['from_date' => '2026-06-15', 'to_date' => '2026-06-15'];
+    $before = periodDashboard($query);
+
+    Payment::factory()->create([
+        'payment_date' => '2026-06-15',
+        'created_at' => '2026-06-15 18:35:00',
+        'base_amount' => 700,
+    ]);
+
+    Payment::factory()->create([
+        'payment_date' => '2026-06-15',
+        'created_at' => '2026-06-16 18:35:00',
+        'base_amount' => 300,
+    ]);
+
+    $daily = periodDashboard($query);
+    $hourly = periodDashboard($query + ['hourly_timezone' => 'America/Lima']);
+
+    expect($hourly['period']['granularity'])->toBe('hour')
+        ->and($hourly['chart_data']['months'][13])->toBe('13:00')
+        ->and($hourly['chart_data']['receipt_totals'][13])->toBe(700)
+        ->and($hourly['chart_data']['receipt_totals'][24])->toBe(300)
+        ->and($daily['total_receipts'] - $before['total_receipts'])->toBe(1000)
+        ->and($hourly['total_receipts'])->toBe($daily['total_receipts']);
+});

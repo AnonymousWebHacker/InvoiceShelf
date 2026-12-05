@@ -113,10 +113,13 @@ export default class InvoiceShelf {
     // i18n
     this.i18n = createAppI18n(this.messages)
 
-    // If the install wizard's Language step set a locale before the DB
-    // existed, honor it now so the rest of the wizard renders in the right
-    // language. Falls through to 'en' silently on any failure.
-    const installLanguage = this.readInstallLanguage() || navigator.language.split('-')[0]
+    // The login selector is independent of the installer language choice.
+    const isLogin = window.location.pathname.replace(/\/$/, '') === '/login'
+    const browserLanguage = navigator.language.replace('-', '_')
+    const browserLocale = ['pt_BR', 'zh_CN'].includes(browserLanguage)
+      ? browserLanguage
+      : browserLanguage.split('_')[0]
+    const installLanguage = this.readLanguagePreference(isLogin ? 'login_language' : 'install_language') || browserLocale
     if (installLanguage && installLanguage !== 'en') {
       try {
         await setI18nLanguage(this.i18n, installLanguage)
@@ -146,12 +149,12 @@ export default class InvoiceShelf {
   }
 
   /**
-   * Read the install-wizard language choice from localStorage. Wrapped in
+   * Read the saved login or install-wizard language from localStorage. Wrapped in
    * try/catch because localStorage can throw in private-browsing edge cases.
    */
-  private readInstallLanguage(): string | null {
+  private readLanguagePreference(key: string): string | null {
     try {
-      return localStorage.getItem('install_language')
+      return localStorage.getItem(key)
     } catch {
       return null
     }

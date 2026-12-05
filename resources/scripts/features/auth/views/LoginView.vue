@@ -1,5 +1,16 @@
 <template>
   <form id="loginForm" class="mt-12 text-start" @submit.prevent="onSubmit">
+    <div v-if="languages.length" class="mb-4">
+      <label for="login-language" class="mb-1 block text-sm font-medium text-heading">
+        {{ $t('wizard.language') }}
+      </label>
+      <select id="login-language" :value="locale" class="w-full rounded-lg" @change="changeLanguage">
+        <option v-for="language in languages" :key="language.code" :value="language.code">
+          {{ language.name }}
+        </option>
+      </select>
+    </div>
+
     <BaseInputGroup
       :error="v$.email.$error && v$.email.$errors[0].$message"
       :label="$t('login.email')"
@@ -86,6 +97,7 @@
 </template>
 
 <script setup lang="ts">
+import { client } from '@/scripts/api/client'
 import { demoState } from '@/scripts/utils/demo'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -104,7 +116,30 @@ declare global {
 
 const notificationStore = useNotificationStore()
 const authStore = useAuthStore()
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const languages = ref<Array<{ code: string; name: string }>>([])
+
+onMounted(async () => {
+  try {
+    const { data } = await client.get('/api/v1/auth/languages')
+    languages.value = data.languages
+    if (!languages.value.some((language) => language.code === locale.value)) {
+      await window.loadLanguage?.('en')
+    }
+  } catch {
+    // Keep the login available if the language list cannot be loaded.
+  }
+})
+
+async function changeLanguage(event: Event): Promise<void> {
+  const code = (event.target as HTMLSelectElement).value
+  await window.loadLanguage?.(code)
+  try {
+    localStorage.setItem('login_language', code)
+  } catch {
+    // The change still applies for this page when local storage is unavailable.
+  }
+}
 const router = useRouter()
 const route = useRoute()
 const isLoading = ref<boolean>(false)

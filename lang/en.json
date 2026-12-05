@@ -276,6 +276,8 @@
       "view_invoices": "View invoices"
     },
     "cashflow": {
+      "hour": "Hour",
+      "no_hour": "No recorded hour",
       "no_activity": "No activity in this period",
       "no_activity_hint": "Invoices, payments and expenses you record will show up here.",
       "title": "Cash flow",
@@ -1457,6 +1459,8 @@
       "catalog_type": "Catalog type",
       "catalog_products": "Products",
       "catalog_services": "Services",
+      "upload_yape_qr": "Upload QR image",
+      "saved_yape_qr": "QR image saved",
       "yape_qr": "Yape QR",
       "yape_qr_format": "PNG or JPG, up to 44 KB and 2048 pixels per side.",
       "remove_yape_qr": "Remove Yape QR",

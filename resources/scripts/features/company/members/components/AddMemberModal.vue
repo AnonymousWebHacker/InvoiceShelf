@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { helpers, required, email, minLength } from '@vuelidate/validators'
+import { helpers, required, email, minLength, requiredIf } from '@vuelidate/validators'
 import { useVuelidate } from '@vuelidate/core'
 import { useMemberStore } from '../store'
 import { useCompanyStore } from '../../../../stores/company.store'
@@ -15,6 +15,7 @@ import type { Role } from '../../../../types/domain/role'
  */
 interface Props {
   show: boolean
+  memberId?: number
 }
 
 interface Emits {
@@ -29,7 +30,8 @@ interface AddMemberForm {
   role: string | null
 }
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
+  memberId: undefined,
   show: false,
 })
 
@@ -38,6 +40,8 @@ const memberStore = useMemberStore()
 const companyStore = useCompanyStore()
 const { t } = useI18n()
 
+const isEditing = computed(() => props.memberId !== undefined)
+const isLoading = ref(true)
 const isSaving = ref<boolean>(false)
 const roles = ref<Role[]>([])
 
@@ -57,7 +61,7 @@ const rules = computed(() => ({
     email: helpers.withMessage(t('validation.email_incorrect'), email),
   },
   password: {
-    required: helpers.withMessage(t('validation.required'), required),
+    required: helpers.withMessage(t('validation.required'), requiredIf(() => !isEditing.value)),
     minLength: helpers.withMessage(t('validation.password_min_length', { count: 8 }), minLength(8)),
   },
   role: {
@@ -71,8 +75,20 @@ const v$ = useVuelidate(
 )
 
 onMounted(async () => {
-  const response = await roleService.list()
-  roles.value = response.data as unknown as Role[]
+  try {
+    const response = await roleService.list()
+    roles.value = response.data as unknown as Role[]
+
+    if (props.memberId !== undefined) {
+      const member = await memberStore.fetchUser(props.memberId)
+      form.name = member.name
+      form.email = member.email ?? ''
+      form.role = member.roles?.find((role) => role.scope === companyStore.selectedCompany?.id)?.name ?? null
+    }
+    isLoading.value = false
+  } catch {
+    emit('close')
+  }
 })
 
 function reset(): void {
@@ -85,16 +101,22 @@ function reset(): void {
 
 async function submit(): Promise<void> {
   v$.value.$touch()
-  if (v$.value.$invalid || !companyStore.selectedCompany || !form.role) return
+  if (isLoading.value || v$.value.$invalid || !companyStore.selectedCompany || !form.role) return
 
   isSaving.value = true
   try {
-    await memberStore.addUser({
+    const payload = {
       name: form.name,
       email: form.email,
-      password: form.password,
+      password: form.password || undefined,
       companies: [{ id: companyStore.selectedCompany.id, role: form.role }],
-    })
+    }
+
+    if (props.memberId !== undefined) {
+      await memberStore.updateUser({ ...payload, id: props.memberId, active_company_only: true })
+    } else {
+      await memberStore.addUser(payload)
+    }
     reset()
     emit('added')
     emit('close')
@@ -109,12 +131,13 @@ async function submit(): Promise<void> {
 <template>
   <BaseModal :show="show" closable @close="$emit('close')">
     <template #header>
-      {{ $t('members.add_member') }}
+      {{ $t(isEditing ? 'members.edit_member' : 'members.add_member') }}
     </template>
 
-    <form @submit.prevent="submit">
+    <p v-if="isLoading" role="status" class="p-4">{{ $t('general.loading') }}</p>
+    <form v-else @submit.prevent="submit">
       <div class="p-4 space-y-4">
-        <p class="text-sm text-muted">{{ $t('members.add_member_hint') }}</p>
+        <p v-if="!isEditing" class="text-sm text-muted">{{ $t('members.add_member_hint') }}</p>
 
         <BaseInputGroup
           :label="$t('members.name')"
@@ -145,7 +168,7 @@ async function submit(): Promise<void> {
         <BaseInputGroup
           :label="$t('members.password')"
           :error="v$.password.$error && v$.password.$errors[0]?.$message"
-          required
+          :required="!isEditing"
         >
           <BaseInput
             v-model="form.password"
@@ -186,7 +209,7 @@ async function submit(): Promise<void> {
           :disabled="isSaving"
           type="submit"
         >
-          {{ $t('members.add_member') }}
+          {{ $t(isEditing ? 'general.save' : 'members.add_member') }}
         </BaseButton>
       </div>
     </form>

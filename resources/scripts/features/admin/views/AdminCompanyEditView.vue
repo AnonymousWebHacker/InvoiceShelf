@@ -268,14 +268,11 @@ onMounted(async () => {
 })
 
 async function searchUsers(query: string): Promise<OwnerOption[]> {
-  const { data } = await client.get(API.SEARCH, {
-    params: {
-      search: query,
-      type: 'User',
-    },
+  const { data } = await client.get(API.SUPER_ADMIN_USERS, {
+    params: { search: query || undefined, limit: 25 },
   })
 
-  return (data.users as Array<{ id: number; name: string; email: string }>).map((user) => ({
+  return (data.data as Array<{ id: number; name: string; email: string }>).map((user) => ({
     id: user.id,
     name: `${user.name} (${user.email})`,
     email: user.email,

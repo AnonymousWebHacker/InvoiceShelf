@@ -62,7 +62,12 @@ const counts = computed<Count[]>(() => {
 
 function load(): void {
   if (userStore.hasAbilities('dashboard')) {
-    void dashboardStore.loadData(periodParams(dashboardStore.period))
+    void dashboardStore.loadData({
+      ...periodParams(dashboardStore.period),
+      ...(dashboardStore.period.preset === 'Today' && {
+        hourly_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      }),
+    })
   }
 }
 

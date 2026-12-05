@@ -9,6 +9,7 @@ use App\Domains\Receivables\Models\Payment;
 use App\Domains\Sales\Models\Invoice;
 use App\Support\MoneyConversion;
 use App\Support\ReportingPeriod;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -42,8 +43,13 @@ class CashflowQuery
      *     period: array{from: string, to: string, granularity: string},
      * }
      */
-    public function series(ReportingPeriod $period, ?int $customerId = null): array
+    public function series(ReportingPeriod $period, ?int $customerId = null, ?string $hourlyTimezone = null): array
     {
+        $hourlyTimezone = $period->from() === $period->to() ? $hourlyTimezone : null;
+        $labels = $hourlyTimezone
+            ? array_map(fn (int $hour) => sprintf('%02d:00', $hour), range(0, 23))
+            : array_column($period->buckets(), 'label');
+
         $span = [$period->from(), $period->to()];
 
         $invoices = Invoice::query()
@@ -62,9 +68,9 @@ class CashflowQuery
             ->whereCompany()
             ->when($customerId, fn (Builder $query) => $query->whereUser($customerId));
 
-        $invoiceTotals = $this->bucket($period, $invoices, 'invoice_date', 'base_total');
-        $receiptTotals = $this->bucket($period, $payments, 'payment_date', 'base_amount');
-        $expenseTotals = $this->bucket($period, $expenses, 'expense_date', 'base_amount');
+        $invoiceTotals = $this->bucket($period, $invoices, 'invoice_date', 'base_total', $hourlyTimezone);
+        $receiptTotals = $this->bucket($period, $payments, 'payment_date', 'base_amount', $hourlyTimezone);
+        $expenseTotals = $this->bucket($period, $expenses, 'expense_date', 'base_amount', $hourlyTimezone);
 
         if (! $customerId) {
             $companyId = (int) request()->header('company');
@@ -75,7 +81,7 @@ class CashflowQuery
                     ->where('status', 'OPEN')
                     ->whereBetween('payment_date', $span);
 
-                $rows = $this->bucket($period, $supplierCash, 'payment_date', 'base_amount');
+                $rows = $this->bucket($period, $supplierCash, 'payment_date', 'base_amount', $hourlyTimezone);
 
                 foreach ($rows as $index => $amount) {
                     $expenseTotals[$index] += $amount * $sign;
@@ -83,11 +89,21 @@ class CashflowQuery
             }
         }
 
+        if ($hourlyTimezone) {
+            if ($invoiceTotals[24] || $receiptTotals[24] || $expenseTotals[24]) {
+                $labels[] = '';
+            } else {
+                array_pop($invoiceTotals);
+                array_pop($receiptTotals);
+                array_pop($expenseTotals);
+            }
+        }
+
         $totalReceipts = array_sum($receiptTotals);
         $totalExpenses = array_sum($expenseTotals);
 
         return [
-            'labels' => array_column($period->buckets(), 'label'),
+            'labels' => $labels,
             'invoices' => $invoiceTotals,
             'receipts' => $receiptTotals,
             'expenses' => $expenseTotals,
@@ -96,7 +112,7 @@ class CashflowQuery
             'total_receipts' => $totalReceipts,
             'total_expenses' => $totalExpenses,
             'total_net_income' => $totalReceipts - $totalExpenses,
-            'period' => $period->toArray(),
+            'period' => array_replace($period->toArray(), $hourlyTimezone ? ['granularity' => 'hour'] : []),
         ];
     }
 
@@ -105,13 +121,22 @@ class CashflowQuery
      *
      * @return list<int>
      */
-    private function bucket(ReportingPeriod $period, Builder $query, string $dateColumn, string $amountColumn): array
+    private function bucket(ReportingPeriod $period, Builder $query, string $dateColumn, string $amountColumn, ?string $hourlyTimezone): array
     {
-        $sums = array_fill(0, count($period->buckets()), 0);
+        $sums = array_fill(0, $hourlyTimezone ? 25 : count($period->buckets()), 0);
+        $columns = $hourlyTimezone ? [$dateColumn, $amountColumn, 'created_at'] : [$dateColumn, $amountColumn];
 
         // Plain rows: the models' appended attributes are not needed here
-        foreach ($query->toBase()->addSelect([$dateColumn, $amountColumn])->cursor() as $row) {
-            $index = $period->bucketIndex(substr((string) $row->{$dateColumn}, 0, 10));
+        foreach ($query->toBase()->addSelect($columns)->cursor() as $row) {
+            $date = substr((string) $row->{$dateColumn}, 0, 10);
+            $index = $period->bucketIndex($date);
+
+            if ($hourlyTimezone && $index !== null) {
+                $recorded = $row->created_at
+                    ? CarbonImmutable::parse($row->created_at, config('app.timezone'))->setTimezone($hourlyTimezone)
+                    : null;
+                $index = $recorded?->toDateString() === $date ? $recorded->hour : 24;
+            }
 
             if ($index !== null) {
                 $amount = $row->{$amountColumn};

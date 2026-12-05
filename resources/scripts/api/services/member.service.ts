@@ -21,6 +21,7 @@ export interface MemberListResponse {
 }
 
 export interface UpdateMemberPayload {
+  active_company_only?: boolean
   name?: string
   email?: string
   phone?: string | null

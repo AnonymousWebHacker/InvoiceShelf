@@ -40,6 +40,8 @@ const dialogStore = useDialogStore()
 const memberStore = useMemberStore()
 const userStore = useUserStore()
 
+const editingMember = ref<number | null>(null)
+
 const tableComponent = ref<{ refresh: () => void } | null>(null)
 const showFilters = ref<boolean>(false)
 const showInviteModal = ref<boolean>(false)
@@ -380,6 +382,7 @@ function removeMultipleUsers(): void {
             :row="row.data"
             :table="tableComponent"
             :load-data="refreshTable"
+            @edit="editingMember = $event"
           />
         </template>
       </BaseTable>
@@ -423,6 +426,14 @@ function removeMultipleUsers(): void {
     <InviteMemberModal
       :show="showInviteModal"
       @close="showInviteModal = false"
+    />
+
+    <AddMemberModal
+      v-if="editingMember !== null"
+      :member-id="editingMember"
+      show
+      @close="editingMember = null"
+      @added="refreshTable"
     />
 
     <AddMemberModal

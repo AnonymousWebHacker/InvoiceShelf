@@ -69,8 +69,9 @@ class MemberRequest extends FormRequest
             'email' => ['required', new IdnEmail, $address],
             'phone' => ['nullable'],
             'password' => $editing ? ['nullable', 'min:8'] : ['required', 'min:8'],
+            'active_company_only' => ['sometimes', 'boolean'],
             'companies' => ['required', 'array', 'min:1'],
-            'companies.*.id' => ['required', 'integer', 'distinct', Rule::in($this->managedCompanyIds())],
+            'companies.*.id' => ['required', 'integer', 'distinct', Rule::in($this->membershipCompanyIds())],
             'companies.*.role' => ['required', 'string', new RoleExistsInCompany],
         ];
     }
@@ -102,6 +103,15 @@ class MemberRequest extends FormRequest
             ->pluck('id')
             ->map(fn (mixed $id): int => (int) $id)
             ->all();
+    }
+
+    public function membershipCompanyIds(): array
+    {
+        $managed = $this->managedCompanyIds();
+
+        return $this->isMethod('PUT') && $this->boolean('active_company_only')
+            ? array_values(array_intersect($managed, [(int) $this->header('company')]))
+            : $managed;
     }
 
     private function changesCredentialsOfSharedMember(): bool

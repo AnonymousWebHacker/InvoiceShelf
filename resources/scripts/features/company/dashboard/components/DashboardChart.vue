@@ -65,7 +65,7 @@
       <div class="px-2 pt-5 pb-1 md:px-5">
         <CashflowChart
           :type="chartType"
-          :labels="dashboardStore.chartData.months"
+          :labels="dashboardStore.chartData.months.map((label) => label || $t('dashboard.cashflow.no_hour'))"
           :sales="dashboardStore.chartData.invoiceTotals"
           :receipts="dashboardStore.chartData.receiptTotals"
           :expenses="dashboardStore.chartData.expenseTotals"
@@ -77,7 +77,7 @@
       </div>
 
       <CashflowTable
-        :labels="dashboardStore.chartData.months"
+        :labels="dashboardStore.chartData.months.map((label) => label || $t('dashboard.cashflow.no_hour'))"
         :sales="dashboardStore.chartData.invoiceTotals"
         :receipts="dashboardStore.chartData.receiptTotals"
         :expenses="dashboardStore.chartData.expenseTotals"

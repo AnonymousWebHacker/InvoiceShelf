@@ -267,11 +267,11 @@
           </template>
 
           <template #cell-due_amount="{ row }">
-            <div class="flex items-center justify-between gap-3">
-              <BaseFormatMoney
-                :amount="row.data.due_amount"
-                :currency="row.data.currency"
-              />
+            <BaseFormatMoney :amount="row.data.due_amount" :currency="row.data.currency" />
+          </template>
+
+          <template #cell-paid_status="{ row }">
+            <div class="flex flex-wrap items-center gap-2">
 
               <BasePaidStatusBadge
                 v-if="row.data.overdue"
@@ -696,6 +696,7 @@ const invoiceColumns = computed<TableColumn[]>(() => [
     align: 'end',
     mobile: 'trailing',
   },
+  { key: 'paid_status', label: t('invoices.paid_status'), sortable: false },
   { key: 'mobile_status', hidden: true, sortable: false, mobile: 'badge' },
   {
     key: 'actions',

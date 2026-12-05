@@ -38,7 +38,7 @@ class DashboardController extends Controller
 
         // The money chart: the fiscal year by default, or the range asked for
         $period = $request->reportingPeriod(CompanySetting::getSetting('fiscal_year', $companyId));
-        $cashflow = $cashflowQuery->series($period);
+        $cashflow = $cashflowQuery->series($period, hourlyTimezone: $request->validated('hourly_timezone'));
 
         $chartData = [
             'months' => $cashflow['labels'],

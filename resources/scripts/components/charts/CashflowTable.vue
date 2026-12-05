@@ -22,7 +22,7 @@
       <thead class="bg-surface-secondary">
         <tr>
           <th scope="col" class="px-5 py-3 text-sm font-medium text-start md:px-7 text-muted">
-            {{ granularity === 'day' ? $t('dashboard.cashflow.day') : $t('dashboard.cashflow.month') }}
+            {{ $t(`dashboard.cashflow.${granularity ?? 'month'}`) }}
           </th>
           <th
             v-for="label in seriesLabels"

@@ -23,6 +23,8 @@ class DashboardRequest extends FormRequest
      */
     public function rules(): array
     {
-        return $this->reportingPeriodRules();
+        return $this->reportingPeriodRules() + [
+            'hourly_timezone' => ['sometimes', 'required', 'timezone'],
+        ];
     }
 }

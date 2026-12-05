@@ -40,6 +40,8 @@
       "catalog_type": "Tipo de catálogo",
       "catalog_products": "Productos",
       "catalog_services": "Servicios",
+      "upload_yape_qr": "Subir imagen del QR",
+      "saved_yape_qr": "Imagen del QR guardada",
       "yape_qr": "QR de Yape",
       "yape_qr_format": "PNG o JPG, hasta 44 KB y 2048 píxeles por lado.",
       "remove_yape_qr": "Quitar QR de Yape",
@@ -47,6 +49,9 @@
       "company_delete_error": "No se pudo eliminar la empresa."
     }
   },
+  "dashboard": { "cashflow": { "hour": "Hora", "no_hour": "Sin hora de registro" } },
+  "invoices": { "paid_status": "Estado de pago" },
+  "members": { "edit_member": "Editar miembro", "updated_message": "Miembro actualizado" },
   "customers": { "applied": "Importe aplicado" },
   "payments": { "unapplied_credit": "Crédito sin aplicar" },
   "inbox": {
