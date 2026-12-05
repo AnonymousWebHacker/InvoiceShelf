@@ -28,7 +28,7 @@ const customerStore = useCustomerStore()
 const globalStore = useGlobalStore()
 const companyStore = useCompanyStore()
 const useServiceCustomerForm = computed(
-  () => !isEdit.value && companyStore.selectedCompany?.catalog_type === 'services'
+  () => companyStore.selectedCompany?.catalog_type === 'services'
 )
 
 const customFieldValidationScope = 'customFields'
@@ -69,7 +69,7 @@ const rules = computed(() => ({
         minLength(3)
       ),
     },
-    prefix: {
+    prefix: useServiceCustomerForm.value ? {} : {
       minLength: helpers.withMessage(
         t('validation.name_min_length', { count: 3 }),
         minLength(3)
@@ -85,7 +85,7 @@ const rules = computed(() => ({
       ),
       email: helpers.withMessage(t('validation.email_incorrect'), email),
     },
-    password: {
+    password: useServiceCustomerForm.value ? {} : {
       required: helpers.withMessage(
         t('validation.required'),
         requiredIf(
@@ -98,16 +98,16 @@ const rules = computed(() => ({
         minLength(8)
       ),
     },
-    confirm_password: {
+    confirm_password: useServiceCustomerForm.value ? {} : {
       sameAsPassword: helpers.withMessage(
         t('validation.password_incorrect'),
         sameAs(customerStore.currentCustomer.password)
       ),
     },
-    website: {
+    website: useServiceCustomerForm.value ? {} : {
       url: helpers.withMessage(t('validation.invalid_url'), url),
     },
-    billing: {
+    billing: useServiceCustomerForm.value ? {} : {
       address_street_1: {
         maxLength: helpers.withMessage(
           t('validation.address_maxlength', { count: 255 }),
@@ -121,7 +121,7 @@ const rules = computed(() => ({
         ),
       },
     },
-    shipping: {
+    shipping: useServiceCustomerForm.value ? {} : {
       address_street_1: {
         maxLength: helpers.withMessage(
           t('validation.address_maxlength', { count: 255 }),

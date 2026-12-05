@@ -40,6 +40,7 @@ const { t } = useI18n()
 const isSaving = ref<boolean>(false)
 const yapeQr = ref<string | null>()
 const qrError = ref('')
+const qrInput = ref<HTMLInputElement | null>(null)
 const catalogOptions = computed(() => [
   { value: 'products', label: t('settings.company_info.catalog_products') },
   { value: 'services', label: t('settings.company_info.catalog_services') },
@@ -124,14 +125,11 @@ function onFileInputRemove(): void {
   isCompanyLogoRemoved.value = true
 }
 
-function selectYapeQr(event: Event): void {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
+function selectYapeQr(file?: File): void {
   if (!file) return
 
   if (!['image/png', 'image/jpeg'].includes(file.type) || file.size > 44000) {
     qrError.value = t('settings.company_info.yape_qr_format')
-    input.value = ''
     return
   }
 
@@ -227,21 +225,32 @@ async function updateCompanyData(): Promise<void> {
           :label="$t('settings.company_info.yape_qr')"
           :error="qrError"
         >
-          <input
-            id="company-yape-qr"
-            class="peer sr-only"
-            type="file"
-            accept="image/png,image/jpeg"
-            :aria-label="$t('settings.company_info.upload_yape_qr')"
-            @change="selectYapeQr"
-          />
-          <label
-            for="company-yape-qr"
-            class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-line-default bg-surface px-3 py-2 text-sm font-medium text-heading hover:bg-hover peer-focus-visible:outline-2 peer-focus-visible:outline-primary-500"
+          <div
+            class="relative flex min-h-24 w-full flex-col items-center justify-center rounded-md border border-dashed border-line-strong bg-surface-secondary p-3 text-center text-xs text-subtle has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-focus hover:bg-hover"
           >
-            <BaseIcon name="ArrowUpTrayIcon" class="size-4" />
-            {{ $t('settings.company_info.upload_yape_qr') }}
-          </label>
+            <input
+              ref="qrInput"
+              class="absolute inset-0 size-full cursor-pointer opacity-0"
+              type="file"
+              accept="image/png,image/jpeg"
+              :aria-label="$t('settings.company_info.upload_yape_qr')"
+              @dragover.prevent
+              @drop.prevent="selectYapeQr($event.dataTransfer?.files[0])"
+              @change="selectYapeQr(($event.target as HTMLInputElement).files?.[0]); ($event.target as HTMLInputElement).value = ''"
+            />
+            <BaseIcon name="CloudArrowUpIcon" class="mb-2 size-5" />
+            <p>
+              {{ $t('general.file_upload.drag_a_file') }}
+              <button
+                type="button"
+                class="relative text-primary-500 hover:underline"
+                @click="qrInput?.click()"
+              >
+                {{ $t('general.file_upload.browse') }}
+              </button>
+              {{ $t('general.file_upload.to_choose') }}
+            </p>
+          </div>
           <img v-if="yapeQr" :src="yapeQr" :alt="$t('settings.company_info.yape_qr')" class="mt-2 size-24 rounded border border-line-default object-contain" />
           <p v-else-if="yapeQr === undefined && companyStore.selectedCompany?.has_yape_qr" class="mt-2 text-sm text-body">
             {{ $t('settings.company_info.saved_yape_qr') }}

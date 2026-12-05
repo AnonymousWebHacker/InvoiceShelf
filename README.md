@@ -54,7 +54,7 @@ includes sample data and resets automatically.
 - Track expenses, taxes, and business reports.
 - Schedule recurring invoices for repeat work.
 - Give customers a portal for invoices, estimates, and payment history.
-- Companies with a Services catalog get a shorter form when adding customers. Use the chevrons at the top of the desktop sidebar to switch between icons and the full menu.
+- Companies with a Services catalog get a shorter form when adding or editing customers. Existing customer details are retained. Each company owner can upload the company’s Yape QR by dropping an image onto the upload area or browsing for the file in Company information. Use the chevrons at the top of the desktop sidebar to switch between icons and the full menu.
 - Manage multiple companies and invite team members with scoped roles.
 - Issue EN 16931 e-invoices: ZUGFeRD / Factur-X PDFs with the e-invoice XML
   embedded (3.x, with the official E-Invoicing module).

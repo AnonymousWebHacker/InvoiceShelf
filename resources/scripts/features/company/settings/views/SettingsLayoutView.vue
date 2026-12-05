@@ -29,10 +29,15 @@ const showDangerZone = computed<boolean>(() => {
 const currentSetting = ref<DropdownMenuItem | undefined>(undefined)
 
 const dropdownMenuItems = computed<DropdownMenuItem[]>(() => {
-  const items = (globalStore.settingMenu as SettingMenuItem[]).map((item) => ({
-    ...item,
-    title: t(item.title),
-  }))
+  const items = (globalStore.settingMenu as SettingMenuItem[])
+    .filter((item) => !userStore.isOwner || ![
+      '/admin/settings/exchange-rate',
+      '/admin/settings/tax-types',
+    ].includes(item.link))
+    .map((item) => ({
+      ...item,
+      title: t(item.title),
+    }))
 
   items.push(
     ...extensionItems(extensionRegistry.companySettingsNavigation.value).map((item) => ({
@@ -62,7 +67,7 @@ const sidebarMenuItems = computed<DropdownMenuItem[]>(() =>
 watchEffect(() => {
   if (route.path === '/admin/settings') {
     // Redirect to first available setting menu item, or account settings as fallback
-    const firstItem = globalStore.settingMenu?.[0]
+    const firstItem = dropdownMenuItems.value[0]
     router.push(firstItem?.link ?? '/admin/settings/account-settings')
   }
 
