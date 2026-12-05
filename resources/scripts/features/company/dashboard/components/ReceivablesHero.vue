@@ -17,54 +17,66 @@
         The heading and the invoices link share the top row, so on a phone the
         link does not take a row of its own; the figure spans the width below
       -->
-      <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4">
-        <h2 :id="headingId" class="flex items-center min-w-0 gap-2.5 text-sm font-medium text-chrome-fg/80">
-          <span
-            class="flex items-center justify-center w-9 h-9 rounded-xl bg-chrome-fg/12 ring-1 ring-inset ring-chrome-fg/15 text-chrome-fg"
-            aria-hidden="true"
+      <div class="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <div class="grid grid-cols-[minmax(0,1fr)_auto] content-start items-center gap-x-4">
+          <h2 :id="headingId" class="flex items-center min-w-0 gap-2.5 text-sm font-medium text-chrome-fg/80">
+            <span
+              class="flex items-center justify-center w-9 h-9 rounded-xl bg-chrome-fg/12 ring-1 ring-inset ring-chrome-fg/15 text-chrome-fg"
+              aria-hidden="true"
+            >
+              <BaseIcon name="WalletIcon" class="w-5 h-5" />
+            </span>
+            {{ $t('dashboard.receivables.title') }}
+          </h2>
+
+          <router-link
+            v-if="isFirstRun && canCreateInvoice"
+            to="/admin/invoices/create"
+            class="
+              inline-flex items-center gap-1.5 h-9 px-3.5 text-sm font-semibold transition-colors rounded-lg shrink-0
+              bg-chrome-fg text-hero-from hover:bg-chrome-fg/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-fg
+            "
           >
-            <BaseIcon name="WalletIcon" class="w-5 h-5" />
-          </span>
-          {{ $t('dashboard.receivables.title') }}
-        </h2>
+            <BaseIcon name="PlusIcon" class="w-4 h-4" />
+            {{ $t('invoices.new_invoice') }}
+          </router-link>
 
-        <router-link
-          v-if="isFirstRun && canCreateInvoice"
-          to="/admin/invoices/create"
-          class="
-            inline-flex items-center gap-1.5 h-9 px-3.5 text-sm font-semibold transition-colors rounded-lg shrink-0
-            bg-chrome-fg text-hero-from hover:bg-chrome-fg/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-fg
-          "
-        >
-          <BaseIcon name="PlusIcon" class="w-4 h-4" />
-          {{ $t('invoices.new_invoice') }}
-        </router-link>
+          <router-link
+            v-else-if="canViewInvoices"
+            to="/admin/invoices"
+            class="
+              inline-flex items-center h-9 px-3.5 text-sm font-medium transition-colors border rounded-lg shrink-0
+              border-chrome-fg/20 bg-chrome-fg/10 hover:bg-chrome-fg/15 focus-visible:outline-2 focus-visible:outline-chrome-fg
+            "
+          >
+            {{ $t('dashboard.receivables.view_invoices') }}
+          </router-link>
 
-        <router-link
-          v-else-if="canViewInvoices"
-          to="/admin/invoices"
-          class="
-            inline-flex items-center h-9 px-3.5 text-sm font-medium transition-colors border rounded-lg shrink-0
-            border-chrome-fg/20 bg-chrome-fg/10 hover:bg-chrome-fg/15 focus-visible:outline-2 focus-visible:outline-chrome-fg
-          "
-        >
-          {{ $t('dashboard.receivables.view_invoices') }}
-        </router-link>
+          <p class="col-span-2 mt-3 font-semibold leading-none tracking-tight text-[2.25rem] sm:text-[2.5rem] md:mt-4 md:text-[3.25rem]">
+            <BaseFormatMoney
+              :amount="summary.outstanding"
+              :currency="companyStore.selectedCompanyCurrency"
+              proportional
+            />
+          </p>
+          <p v-if="summary.outstanding > 0" class="col-span-2 mt-2 text-sm md:mt-3 text-chrome-fg/75">
+            {{ $t('dashboard.receivables.on_invoices', { count: summary.outstanding_count }, summary.outstanding_count) }}
+          </p>
+          <!-- A company with no invoices yet is told how this fills up, not that nothing is owed -->
+          <p v-else class="col-span-2 mt-2 text-sm md:mt-3 text-chrome-fg/75">
+            {{ isFirstRun ? $t('dashboard.receivables.first_invoice_hint') : $t('dashboard.receivables.nothing_owed') }}
+          </p>
+        </div>
 
-        <p class="col-span-2 mt-3 font-semibold leading-none tracking-tight text-[2.25rem] sm:text-[2.5rem] md:mt-4 md:text-[3.25rem]">
-          <BaseFormatMoney
-            :amount="summary.outstanding"
-            :currency="companyStore.selectedCompanyCurrency"
-            proportional
-          />
-        </p>
-        <p v-if="summary.outstanding > 0" class="col-span-2 mt-2 text-sm md:mt-3 text-chrome-fg/75">
-          {{ $t('dashboard.receivables.on_invoices', { count: summary.outstanding_count }, summary.outstanding_count) }}
-        </p>
-        <!-- A company with no invoices yet is told how this fills up, not that nothing is owed -->
-        <p v-else class="col-span-2 mt-2 text-sm md:mt-3 text-chrome-fg/75">
-          {{ isFirstRun ? $t('dashboard.receivables.first_invoice_hint') : $t('dashboard.receivables.nothing_owed') }}
-        </p>
+        <dl class="grid gap-4 border-t border-chrome-fg/20 pt-4 sm:grid-cols-2 xl:border-s xl:border-t-0 xl:ps-6 xl:pt-0">
+          <div v-for="highlight in highlights" :key="highlight.key" class="min-w-0">
+            <dt class="text-sm font-medium text-chrome-fg/80">{{ highlight.label }}</dt>
+            <dd class="mt-2 break-words text-2xl font-semibold tracking-tight md:text-3xl">
+              <BaseFormatMoney :amount="highlight.amount" :currency="companyStore.selectedCompanyCurrency" proportional />
+            </dd>
+            <dd class="mt-1 text-xs text-chrome-fg/75">{{ highlight.detail }}</dd>
+          </div>
+        </dl>
       </div>
 
       <template v-if="summary.outstanding > 0">
@@ -150,6 +162,11 @@ const canCreateInvoice = computed<boolean>(() => userStore.hasAbilities(ABILITIE
 
 // No invoice at all yet, as for a new company
 const isFirstRun = computed<boolean>(() => loaded.value && !dashboardStore.stats.totalInvoiceCount)
+
+const highlights = computed(() => [
+  { key: 'receipts', label: t('dashboard.highlights.receipts'), amount: dashboardStore.totalReceipts, detail: t('dashboard.highlights.period') },
+  { key: 'cashflow', label: t('dashboard.highlights.cashflow'), amount: dashboardStore.totalNetIncome, detail: t('dashboard.highlights.cashflow_hint') },
+])
 
 const buckets = computed<Bucket[]>(() => {
   const total = summary.value.outstanding || 1

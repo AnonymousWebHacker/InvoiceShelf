@@ -83,8 +83,9 @@ async function loadLanguageMessages(
     const mod: { default: Record<string, unknown> } = await import(
       `../../../lang/${fileName}.json`
     )
+    const overlay = locale === 'es' ? (await import('../../../lang/overrides/es.json')).default : {}
     const messages = mergeMessageObjects(
-      mod.default ?? mod,
+      mergeMessageObjects(mod.default ?? mod, overlay),
       additionalMessages.get(locale) ?? {},
     )
     languageCache.set(locale, messages)

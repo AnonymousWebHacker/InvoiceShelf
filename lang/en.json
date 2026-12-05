@@ -248,6 +248,12 @@
       "empty_description": "Estimates you send show up here.",
       "portal_empty_description": "Estimates sent to you show up here."
     },
+    "highlights": {
+      "receipts": "Collected",
+      "cashflow": "Net cash flow",
+      "period": "In the selected period",
+      "cashflow_hint": "Collections less payments and expenses for the period"
+    },
     "receivables": {
       "title": "Owed to you",
       "on_invoices": "On {count} sent invoice | On {count} sent invoices",

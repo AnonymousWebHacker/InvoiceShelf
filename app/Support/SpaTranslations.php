@@ -55,7 +55,13 @@ final class SpaTranslations
                 ? json_decode((string) file_get_contents($file), true)
                 : null;
 
-            self::$messages[$locale] = is_array($decoded) ? $decoded : [];
+            $messages = is_array($decoded) ? $decoded : [];
+            if ($locale === 'es') {
+                $overlay = json_decode((string) file_get_contents(lang_path('overrides/es.json')), true);
+                $messages = array_replace_recursive($messages, $overlay);
+            }
+
+            self::$messages[$locale] = $messages;
         }
 
         return self::$messages[$locale];

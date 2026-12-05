@@ -1,0 +1,193 @@
+{
+  "inbox": {
+    "title": "Notificaciones",
+    "open_panel": "Notificaciones, {count} sin leer",
+    "open_panel_none": "Notificaciones",
+    "mark_all_read": "Marcar todas como leídas",
+    "mark_read": "Marcar como leída",
+    "mark_unread": "Marcar como no leída",
+    "delete": "Eliminar",
+    "view_all": "Ver todas",
+    "all": "Todas",
+    "unread": "Sin leer",
+    "empty_title": "Estás al día",
+    "empty_description": "Aquí verás los avisos sobre facturas, presupuestos y programaciones.",
+    "empty_unread_description": "No hay notificaciones sin leer.",
+    "open": "Abrir en InvoiceShelf",
+    "mail_footer": "Elige qué notificaciones recibes por correo",
+    "deleted": "Notificación eliminada",
+    "just_now": "Ahora mismo",
+    "groups": {
+      "sales": "Ventas",
+      "purchases": "Compras",
+      "recurring": "Recurrentes",
+      "team": "Equipo",
+      "system": "Sistema"
+    },
+    "preferences": {
+      "title": "Notificaciones",
+      "description": "Elige si quieres recibir cada aviso en la aplicación, por correo o por ambos canales.",
+      "type": "Notificación",
+      "bell": "En la aplicación",
+      "mail": "Correo",
+      "personal": "Solo las programaciones que configuraste",
+      "saved": "Preferencias guardadas",
+      "switched_off": "Desactivada para todos en {company}.",
+      "reset": "Usar el valor de la empresa"
+    },
+    "company_defaults": {
+      "title": "Valores para miembros",
+      "description": "Configura los avisos y sus canales predeterminados. Los miembros pueden cambiar sus preferencias para los avisos habilitados.",
+      "enabled": "Activada"
+    },
+    "types": {
+      "invoice_viewed": {
+        "label": "Factura vista",
+        "description": "Un cliente abre una factura enviada.",
+        "title": "Factura {number} vista",
+        "body": "{customer} abrió la factura {number}."
+      },
+      "estimate_viewed": {
+        "label": "Presupuesto visto",
+        "description": "Un cliente abre un presupuesto enviado.",
+        "title": "Presupuesto {number} visto",
+        "body": "{customer} abrió el presupuesto {number}."
+      },
+      "recurring_invoice_generated": {
+        "label": "Factura recurrente creada",
+        "description": "Se genera una factura recurrente con avisos activados.",
+        "title": "Factura {number} creada",
+        "body_sent": "La programación de {customer} creó y envió por correo la factura {number} del {date} por {amount}.",
+        "body_draft": "La programación de {customer} guardó como borrador la factura {number} del {date} por {amount}."
+      },
+      "recurring_invoice_failed": {
+        "label": "Factura recurrente pendiente de revisión",
+        "description": "No se pudo crear o enviar una factura recurrente.",
+        "title": "Revisa la factura recurrente de {customer}",
+        "body": "La programación de {customer} no pudo crear la factura. {reason} Se volverá a intentar cada hora.",
+        "body_send_failed": "La programación de {customer} creó la factura, pero el envío falló. {reason} La factura quedó como borrador."
+      },
+      "recurring_cost_generated": {
+        "label": "Compra o gasto recurrente registrado",
+        "description": "Una programación registra una compra o un gasto.",
+        "title": "{name} registrado",
+        "body_bill": "La programación {name} registró el documento {number} del {date} por {amount}.",
+        "body_bill_draft": "La programación {name} guardó como borrador el documento {number} del {date} por {amount}.",
+        "body_expense": "La programación {name} registró un gasto del {date} por {amount}."
+      },
+      "recurring_cost_failed": {
+        "label": "Compra o gasto recurrente pendiente de revisión",
+        "description": "Una programación no pudo registrar una compra o un gasto.",
+        "title": "Revisa {name}",
+        "body": "La programación {name} no pudo registrar el documento. {reason} Se volverá a intentar cada hora."
+      },
+      "estimate_accepted": {
+        "label": "Presupuesto aceptado",
+        "description": "Un cliente acepta un presupuesto en el portal.",
+        "title": "Presupuesto {number} aceptado",
+        "body": "{customer} aceptó el presupuesto {number}. Puedes convertirlo en factura."
+      },
+      "estimate_rejected": {
+        "label": "Presupuesto rechazado",
+        "description": "Un cliente rechaza un presupuesto en el portal.",
+        "title": "Presupuesto {number} rechazado",
+        "body": "{customer} rechazó el presupuesto {number}."
+      },
+      "payment_received": {
+        "label": "Pago recibido",
+        "description": "Se recibe un pago en línea o un miembro registra un abono.",
+        "title": "Pago {number} recibido",
+        "body_online": "{customer} pagó {amount} en línea (pago {number}).",
+        "body_recorded": "{member} registró un pago de {amount} de {customer} (pago {number})."
+      },
+      "invoice_paid": {
+        "label": "Factura pagada",
+        "description": "La factura queda sin saldo pendiente.",
+        "title": "Factura {number} pagada",
+        "body": "La factura {number} de {customer} se pagó por completo ({amount})."
+      },
+      "invoice_overdue": {
+        "label": "Factura vencida",
+        "description": "Una factura queda pendiente tras el vencimiento.",
+        "title": "Factura {number} vencida",
+        "body": "La factura {number} de {customer} venció el {date}. Quedan {amount} pendientes."
+      },
+      "bill_due_soon": {
+        "label": "Compra próxima a vencer",
+        "description": "Una deuda con un proveedor vence en los próximos tres días.",
+        "title": "El documento {number} vence pronto",
+        "body": "El documento {number} de {supplier} vence el {date}. Quedan {amount} pendientes."
+      },
+      "bill_overdue": {
+        "label": "Compra vencida",
+        "description": "Un documento de proveedor vence con saldo pendiente.",
+        "title": "Documento {number} vencido",
+        "body": "El documento {number} de {supplier} venció el {date}. Quedan {amount} pendientes."
+      },
+      "invitation_accepted": {
+        "label": "Invitación aceptada",
+        "description": "Una persona acepta una invitación.",
+        "title": "{email} se unió a {company}",
+        "body": "{email} aceptó la invitación a {company}."
+      },
+      "invitation_declined": {
+        "label": "Invitación rechazada",
+        "description": "Una persona rechaza una invitación.",
+        "title": "{email} rechazó la invitación",
+        "body": "{email} rechazó la invitación a {company}."
+      },
+      "ai_connection_added": {
+        "label": "Aplicación de IA conectada",
+        "description": "Se conecta una aplicación de IA a la cuenta o la empresa.",
+        "title": "{app} se conectó a {company}",
+        "body": "La aplicación {app} se conectó a tu cuenta en {company}. Puedes desconectarla desde Aplicaciones conectadas.",
+        "body_member": "{member} conectó la aplicación {app} a {company}. La aplicación usa sus permisos para acceder a los datos."
+      },
+      "module_disabled": {
+        "label": "Módulo desactivado",
+        "description": "Se desactiva un módulo incompatible después de actualizar.",
+        "title": "Módulo {module} desactivado",
+        "body": "El módulo {module} se desactivó tras la actualización por incompatibilidad. {problems}"
+      },
+      "backup_failed": {
+        "label": "Error de copia de seguridad",
+        "description": "Falló una copia programada o manual.",
+        "title": "Error de copia de seguridad",
+        "body": "La copia de seguridad en {disk} falló. {error}"
+      },
+      "invoice_reminder_sent": {
+        "label": "Recordatorio de pago enviado",
+        "description": "Se envía un recordatorio de pago por correo.",
+        "title": "Recordatorio enviado para la factura {number}",
+        "body": "Se recordó a {customer} la factura {number}. Quedan {amount} pendientes."
+      }
+    }
+  },
+  "purchases": {
+    "payables_as_of": "Cuentas por pagar al {date}",
+    "payables_today": "Cuentas por pagar",
+    "payables_help": "Saldos actuales, independientemente del período seleccionado. Los anticipos y créditos se muestran por separado hasta que se apliquen.",
+    "bills": "Facturas de proveedores",
+    "report": "Informe de compras",
+    "outstanding": "Facturas pendientes",
+    "overdue": "Vencidas",
+    "due_soon": "Vencen en 30 días",
+    "due_later": "Vencen más adelante",
+    "available_advances": "Anticipos sin aplicar",
+    "available_credits": "Créditos disponibles"
+  },
+  "dashboard": {
+    "receivables": {
+      "title": "Por cobrar"
+    },
+    "highlights": {
+      "receipts": "Cobrado",
+      "cashflow": "Flujo de caja neto",
+      "period": "En el período seleccionado",
+      "cashflow_hint": "Cobros menos pagos y gastos del período"
+    }
+  },
+  "general": {
+    "new": "Nuevo"
+  }
+}
