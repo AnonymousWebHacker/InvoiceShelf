@@ -111,6 +111,7 @@ return [
     'yape_email_pilot' => [
         'company_id' => env('YAPE_EMAIL_PILOT_COMPANY_ID'),
         'customer_id' => env('YAPE_EMAIL_PILOT_CUSTOMER_ID'),
+        'additional_customer_ids' => env('YAPE_EMAIL_PILOT_ADDITIONAL_CUSTOMER_IDS', ''),
     ],
 
     'marketplace' => [

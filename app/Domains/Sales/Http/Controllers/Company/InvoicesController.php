@@ -3,6 +3,7 @@
 namespace App\Domains\Sales\Http\Controllers\Company;
 
 use App\Domains\Accounts\Models\CompanySetting;
+use App\Domains\Sales\Application\Composition\InvoiceMailDefaults;
 use App\Domains\Sales\Application\CreditNoteService;
 use App\Domains\Sales\Application\InvoiceService;
 use App\Domains\Sales\Http\Requests\ChangeInvoiceStatusRequest;
@@ -163,6 +164,13 @@ class InvoicesController extends Controller
         $this->invoiceService->send($invoice, $request->all());
 
         return response()->json(['success' => true]);
+    }
+
+    public function sendDefaults(Invoice $invoice, InvoiceMailDefaults $defaults): JsonResponse
+    {
+        $this->authorize('send invoice', $invoice);
+
+        return response()->json($defaults->for($invoice, CompanySetting::getSetting('language', $invoice->company_id) ?: 'en'));
     }
 
     public function sendPreview(SendInvoiceRequest $request, Invoice $invoice)

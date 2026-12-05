@@ -75,6 +75,10 @@ as well when printing the payment QR in the PDF. The send and resend preview
 shows the Yape email layout with module version 1.0.11 or later, without
 creating a checkout link. Invoice emails use the same layout for all customers.
 The Yape button appears only when the invoice and recipient qualify for the pilot.
+With module 1.0.12 or later, add other test customers in the same company with
+`YAPE_EMAIL_PILOT_ADDITIONAL_CUSTOMER_IDS` as a comma-separated list of IDs.
+The send dialog uses the company language for the default subject and stock
+message. Custom messages stay editable.
 
 Optional official modules can add specialised features without making the core
 application heavier.

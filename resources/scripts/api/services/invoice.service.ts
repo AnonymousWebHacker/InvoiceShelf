@@ -99,6 +99,11 @@ export const invoiceService = {
     return data
   },
 
+  async sendDefaults(id: number): Promise<Omit<SendInvoicePayload, 'id'>> {
+    const { data } = await client.get(`${API.INVOICES}/${id}/send/defaults`)
+    return data
+  },
+
   async sendPreview(params: SendPreviewParams): Promise<ApiResponse<string>> {
     const { data } = await client.get(`${API.INVOICES}/${params.id}/send/preview`, { params })
     return data

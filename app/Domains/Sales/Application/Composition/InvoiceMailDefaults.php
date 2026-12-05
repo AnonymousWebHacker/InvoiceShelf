@@ -14,6 +14,8 @@ use App\Support\SpaTranslations;
  */
 final class InvoiceMailDefaults
 {
+    private const STOCK_BODY = 'You have received a new invoice from <b>{COMPANY_NAME}</b>.</br> Please download using the button below:';
+
     public function __construct(
         private readonly MailConfigurator $mailConfigurator,
     ) {}
@@ -23,13 +25,25 @@ final class InvoiceMailDefaults
      */
     public function for(Invoice $invoice, string $locale): array
     {
+        $body = CompanySetting::getSetting('invoice_mail_body', $invoice->company_id);
+        if ($body === null || $this->plainText($body) === $this->plainText(self::STOCK_BODY)) {
+            $body = __(self::STOCK_BODY, [], $locale);
+        }
+
         return [
             'from' => $this->mailConfigurator->getDefaultConfig()['from_mail'] ?? null,
             'to' => $invoice->customer?->email,
             'cc' => null,
             'bcc' => null,
             'subject' => SpaTranslations::get($locale, 'invoices.new_invoice'),
-            'body' => CompanySetting::getSetting('invoice_mail_body', $invoice->company_id),
+            'body' => $body,
         ];
+    }
+
+    private function plainText(string $body): string
+    {
+        $body = preg_replace('~</?(?:p|br)\s*/?>~i', ' ', $body);
+
+        return trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($body))));
     }
 }

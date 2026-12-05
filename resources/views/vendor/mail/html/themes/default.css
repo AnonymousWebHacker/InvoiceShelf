@@ -144,10 +144,11 @@ img {
     background-color: #ffffff;
     margin: 0 auto;
     padding: 0;
-    width: 570px;
+    width: 100%;
+    max-width: 570px;
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
-    -premailer-width: 570px;
+    -premailer-width: 100%;
 }
 
 /* Subcopy */
@@ -168,10 +169,11 @@ img {
     margin: 0 auto;
     padding: 0;
     text-align: center;
-    width: 570px;
+    width: 100%;
+    max-width: 570px;
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
-    -premailer-width: 570px;
+    -premailer-width: 100%;
 }
 
 .footer p {
@@ -209,6 +211,7 @@ img {
 }
 
 .content-cell {
+    overflow-wrap: anywhere;
     padding: 35px;
 }
 

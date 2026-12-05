@@ -10,7 +10,7 @@
     </template>
 
     <form v-if="!isPreview" @submit.prevent>
-      <div class="px-8 py-8 sm:p-6">
+      <div class="px-4 py-4 sm:p-6">
         <BaseInputGrid layout="one-column" class="col-span-7">
           <BaseInputGroup
             :label="$t('general.from')"
@@ -52,7 +52,6 @@
               v-model="form.cc"
               type="text"
               :invalid="v$.cc.$error"
-              placeholder="Optional: CC recipient"
               @input="v$.cc.$touch()"
             />
           </BaseInputGroup>
@@ -67,7 +66,6 @@
               v-model="form.bcc"
               type="text"
               :invalid="v$.bcc.$error"
-              placeholder="Optional: BCC recipient"
               @input="v$.bcc.$touch()"
             />
           </BaseInputGroup>
@@ -105,10 +103,9 @@
       </div>
 
       <div
-        class="z-0 flex justify-end p-4 border-t border-line-default border-solid"
+        class="z-0 flex flex-wrap justify-end gap-2 p-4 border-t border-line-default border-solid"
       >
         <BaseButton
-          class="me-3"
           variant="primary-outline"
           type="button"
           @click="closeModal"
@@ -121,7 +118,6 @@
           :disabled="isLoading"
           variant="primary"
           type="button"
-          class="me-3"
           @click="submitForm"
         >
           <template #left="slotProps">
@@ -137,9 +133,14 @@
     </form>
 
     <div v-else>
-      <div class="my-6 mx-4 border border-line-default relative">
+      <div class="mx-4 mt-4 flex flex-wrap items-start justify-between gap-2">
+        <dl class="min-w-0 wrap-anywhere text-sm">
+          <dt class="text-muted">{{ $t('general.to') }}</dt>
+          <dd>{{ form.to }}</dd>
+          <dt class="mt-2 text-muted">{{ $t('general.subject') }}</dt>
+          <dd>{{ form.subject }}</dd>
+        </dl>
         <BaseButton
-          class="absolute top-4 end-4"
           :disabled="isLoading"
           variant="primary-outline"
           @click="cancelPreview"
@@ -148,20 +149,21 @@
           {{ $t('general.edit') }}
         </BaseButton>
 
+      </div>
+
+      <div class="m-4 border border-line-default">
         <iframe
           :src="templateUrl"
           :title="$t('general.email_preview')"
           frameborder="0"
-          class="w-full"
-          style="min-height: 500px"
+          class="block h-[min(50dvh,34rem)] w-full"
         />
       </div>
 
       <div
-        class="z-0 flex justify-end p-4 border-t border-line-default border-solid"
+        class="z-0 flex flex-wrap justify-end gap-2 p-4 border-t border-line-default border-solid"
       >
         <BaseButton
-          class="me-3"
           variant="primary-outline"
           type="button"
           @click="closeModal"
@@ -194,7 +196,7 @@ import { useI18n } from 'vue-i18n'
 import { useVuelidate } from '@vuelidate/core'
 import { required, email, helpers } from '@vuelidate/validators'
 import { useModalStore } from '../../../../stores/modal.store'
-import { useCompanyStore } from '../../../../stores/company.store'
+import { invoiceService } from '@/scripts/api/services/invoice.service'
 import { useNotificationStore } from '../../../../stores/notification.store'
 import { useInvoiceStore } from '../store'
 import { emailPreviewUrl } from '@/scripts/utils/email-preview'
@@ -212,7 +214,6 @@ interface InvoiceMailForm {
 type FieldType = 'customer' | 'customerCustom' | 'invoice' | 'invoiceCustom' | 'company'
 
 const modalStore = useModalStore()
-const companyStore = useCompanyStore()
 const notificationStore = useNotificationStore()
 const invoiceStore = useInvoiceStore()
 const { t } = useI18n()
@@ -235,7 +236,7 @@ const form = reactive<InvoiceMailForm>({
   to: null,
   cc: null,
   bcc: null,
-  subject: t('invoices.new_invoice'),
+  subject: '',
   body: null,
 })
 
@@ -245,10 +246,6 @@ const modalActive = computed<boolean>(() => {
 
 const modalTitle = computed<string>(() => {
   return modalStore.title
-})
-
-const modalData = computed<Record<string, unknown> | null>(() => {
-  return modalStore.data as Record<string, unknown> | null
 })
 
 const rules = computed(() => ({
@@ -281,23 +278,21 @@ function cancelPreview(): void {
 }
 
 async function setInitialData(): Promise<void> {
+  const id = Number(modalStore.id)
+  Object.assign(form, { id, from: null, to: null, cc: null, bcc: null, subject: '', body: null })
+  isLoading.value = true
   try {
-    const admin = await companyStore.fetchBasicMailConfig()
-
-    form.id = modalStore.id
-
-    if (admin?.from_mail) {
-      form.from = admin.from_mail as string
+    const defaults = await invoiceService.sendDefaults(id)
+    if (modalActive.value && form.id === id) {
+      Object.assign(form, defaults)
     }
-
-    if (modalData.value?.customer) {
-      const customer = modalData.value.customer as Record<string, unknown>
-      form.to = (customer.email as string) ?? null
-    }
-
-    form.body = companyStore.selectedCompanySettings.invoice_mail_body ?? null
   } catch {
-    // Silently handle initialization errors
+    notificationStore.showNotification({
+      type: 'error',
+      message: t('invoices.something_went_wrong'),
+    })
+  } finally {
+    isLoading.value = false
   }
 }
 

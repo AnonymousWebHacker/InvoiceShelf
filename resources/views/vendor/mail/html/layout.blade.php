@@ -11,6 +11,10 @@
                 width: 100% !important;
             }
 
+            .content-cell {
+                padding: 22px 16px !important;
+            }
+
             .footer {
                 width: 100% !important;
             }
@@ -32,7 +36,7 @@
                     <!-- Email Body -->
                     <tr>
                         <td class="body" width="100%" cellpadding="0" cellspacing="0">
-                            <table class="inner-body" align="center" width="570" cellpadding="0" cellspacing="0" role="presentation">
+                            <table class="inner-body" align="center" width="100%" cellpadding="0" cellspacing="0" role="presentation">
                                 <!-- Body content -->
                                 <tr>
                                     <td class="content-cell">
