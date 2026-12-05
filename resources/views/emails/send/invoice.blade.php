@@ -42,7 +42,7 @@
                 'color' => 'primary',
                 'icon' => !empty($data['payment_label']) && Route::has('pgm.yape.logo') ? route('pgm.yape.logo') : null,
             ])
-                {{ $data['payment_label'] ?? __('mail_pay_online') }}
+                {{ $data['payment_label'] ?? __('invoice_mail.pay_online') }}
             @endcomponent
             @if(empty($data['payment_label']) || empty($data['has_attachment']))
                 <p style="margin: 0; text-align: center;">

@@ -76,25 +76,14 @@ asset, select **Update to** to install it on the server. The server must have
 outbound HTTPS access to GitHub and write access to `Modules/`.
 
 For the Payment Gateway Manager email pilot, set
-`YAPE_EMAIL_PILOT_COMPANY_ID` and `YAPE_EMAIL_PILOT_CUSTOMER_ID` to the internal
-IDs of the test company and customer. With a compatible, enabled module and
-receiver, sending that customer's PEN invoice directly to their saved email
-includes a simulated Yape checkout and the PDF. Both settings default to
-disabled. Use a mailbox you control. Enable PHP `mbstring` for the web
-process and CLI to render and verify the email. With dompdf, enable PHP `gd`
-as well when printing the payment QR in the PDF. The send and resend preview
-shows the Yape email layout with module version 1.0.11 or later, without
-creating a checkout link. Invoice emails use the same layout for all customers.
-The Yape button appears only when the invoice and recipient qualify for the pilot.
-With module 1.0.12 or later, add other test customers in the same company with
-`YAPE_EMAIL_PILOT_ADDITIONAL_CUSTOMER_IDS` as a comma-separated list of IDs.
-The send dialog uses the company language for the default subject and stock
-message, and shows the invoice details and eligible Yape action before preview.
-Custom messages stay editable. To test delivery to a controlled inbox with
-module 1.0.13 or later, set `YAPE_EMAIL_PILOT_TEST_INVOICE_ID` and
-`YAPE_EMAIL_PILOT_TEST_RECIPIENT`. The override applies to one invoice; the
-company and customer must already be in the pilot. Invoice emails show the
-billed customer, balance, and due date, and note when a PDF is attached.
+`YAPE_EMAIL_PILOT_COMPANY_ID` to the internal ID of the company. Enable the
+module receiver. An eligible PEN invoice sent to the customer's email or
+to the controlled mailbox set in `YAPE_EMAIL_PILOT_TEST_RECIPIENT` includes
+the Yape button and PDF attachment. The preview shows the same layout
+without issuing a payment link. With module 1.1.6 or later, resending after
+a balance change issues a new link and invalidates the old one. Use a mailbox
+you control for delivery tests. The checkout remains a simulation.
+
 Module 1.0.14 supplies the Yape logo for the email button and checkout.
 
 Optional official modules can add specialised features without making the core
