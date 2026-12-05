@@ -228,16 +228,17 @@ class InvoiceService implements InvoicePdfDataProvider
         return true;
     }
 
-    public function sendInvoiceData(Invoice $invoice, array $data, ?string $paymentLabel = null): array
+    public function sendInvoiceData(Invoice $invoice, array $data, ?string $paymentLabel = null, bool $preview = false): array
     {
         $data['invoice'] = $invoice->toArray();
         $data['customer'] = $invoice->customer->toArray();
         $data['company'] = Company::find($invoice->company_id);
         $data['subject'] = $invoice->getEmailString($data['subject']);
         $data['body'] = $invoice->getEmailString($data['body']);
-        $data['payment_link'] = $this->paymentLinks->forInvoice($invoice);
+        $data['payment_link'] = $preview && $paymentLabel !== null ? '#' : $this->paymentLinks->forInvoice($invoice);
         $data['payment_label'] = $paymentLabel;
-        $data['attach']['data'] = ($paymentLabel !== null || $invoice->getEmailAttachmentSetting())
+        $data['has_attachment'] = $paymentLabel !== null || $invoice->getEmailAttachmentSetting();
+        $data['attach']['data'] = ! $preview && $data['has_attachment']
             ? $this->getPdfData($invoice)
             : null;
 

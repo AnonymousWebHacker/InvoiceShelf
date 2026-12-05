@@ -2,6 +2,7 @@
 
 namespace App\Domains\Sales\Http\Controllers\Company;
 
+use App\Domains\Accounts\Models\CompanySetting;
 use App\Domains\Sales\Application\CreditNoteService;
 use App\Domains\Sales\Application\InvoiceService;
 use App\Domains\Sales\Http\Requests\ChangeInvoiceStatusRequest;
@@ -19,6 +20,7 @@ use App\Platform\Http\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Markdown;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -169,14 +171,25 @@ class InvoicesController extends Controller
 
         $markdown = new Markdown(app('view'), config('mail.markdown'));
 
-        $data = $this->invoiceService->sendInvoiceData($invoice, $request->all());
-        $data['url'] = $invoice->invoice_pdf_url;
+        $creditNote = $invoice->isCreditNote();
+        $envelope = $request->all();
+        $paymentLabel = $creditNote
+            ? null
+            : Event::until('invoiceshelf.invoice.previewing-payment-email', [$invoice, $envelope]);
+        $paymentLabel = is_string($paymentLabel) ? $paymentLabel : null;
 
-        // Preview the template that will actually be sent: a credit note goes
-        // out through SendCreditNoteMail, so it must preview as one.
-        $view = $invoice->isCreditNote() ? 'emails.send.credit-note' : 'emails.send.invoice';
+        $previousLocale = app()->getLocale();
+        app()->setLocale(CompanySetting::getSetting('language', $invoice->company_id) ?: $previousLocale);
 
-        return $markdown->render($view, ['data' => $data]);
+        try {
+            $data = $this->invoiceService->sendInvoiceData($invoice, $envelope, $paymentLabel, preview: true);
+            $data['url'] = $paymentLabel === null ? $invoice->invoice_pdf_url : '#';
+            $view = $creditNote ? 'emails.send.credit-note' : 'emails.send.invoice';
+
+            return $markdown->render($view, ['data' => $data]);
+        } finally {
+            app()->setLocale($previousLocale);
+        }
     }
 
     public function clone(Request $request, Invoice $invoice)
