@@ -6,11 +6,10 @@ import { rolePresetService } from '@/scripts/api/services/role-preset.service'
 import { getErrorTranslationKey, handleApiError } from '@/scripts/utils/error-handling'
 import AbilityMatrix from '@/scripts/features/shared/roles/AbilityMatrix.vue'
 import type { AbilityDefinition } from '@/scripts/features/shared/roles/abilities'
-import type { RolePreset } from '@/scripts/types/domain/role'
+import type { RolePreset, RoleSettingsMenu } from '@/scripts/types/domain/role'
 
 /**
- * Creates or edits a role preset, or shows the Owner preset, which cannot be
- * changed. Saving reaches every company.
+ * Saving reaches every company. The Owner preset allows menu customization.
  */
 const props = defineProps<{
   show: boolean
@@ -25,6 +24,8 @@ const notificationStore = useNotificationStore()
 
 const title = ref<string>('')
 const abilities = ref<string[]>([])
+const settingsMenu = ref<RoleSettingsMenu | null>(null)
+const settingsMenuKeys = ['company_info', 'preferences', 'exchange_rate', 'tax_types'] as const
 const titleError = ref<string | null>(null)
 const abilitiesError = ref<string | null>(null)
 const isSaving = ref<boolean>(false)
@@ -32,7 +33,7 @@ const isSaving = ref<boolean>(false)
 const readonly = computed<boolean>(() => props.preset?.is_owner === true)
 const heading = computed<string>(() => {
   if (!props.preset) return t('settings.role_presets.add')
-  return readonly.value ? t('settings.role_presets.view') : t('settings.role_presets.edit')
+  return t('settings.role_presets.edit')
 })
 
 watch(
@@ -41,6 +42,7 @@ watch(
     if (!show) return
     title.value = props.preset?.title ?? ''
     abilities.value = [...(props.preset?.abilities ?? [])]
+    settingsMenu.value = props.preset ? { ...props.preset.settings_menu } : null
     titleError.value = null
     abilitiesError.value = null
   },
@@ -56,15 +58,17 @@ watch(abilities, (value) => {
 })
 
 async function save(): Promise<void> {
-  if (readonly.value) return
-
   titleError.value = title.value.trim() === '' ? t('validation.required') : null
   abilitiesError.value = abilities.value.length === 0 ? t('validation.at_least_one_ability') : null
   if (titleError.value || abilitiesError.value) return
 
   isSaving.value = true
   try {
-    const payload = { title: title.value.trim(), abilities: abilities.value }
+    const payload = {
+      title: title.value.trim(),
+      abilities: abilities.value,
+      ...(settingsMenu.value ? { settings_menu: settingsMenu.value } : {}),
+    }
     if (props.preset) {
       await rolePresetService.update(props.preset.id, payload)
       notificationStore.showNotification({ type: 'success', message: t('settings.role_presets.updated') })
@@ -106,19 +110,27 @@ async function save(): Promise<void> {
         </BaseInputGroup>
       </div>
 
+      <fieldset v-if="settingsMenu" class="mx-4 mb-5 space-y-3 rounded-md border border-line-default p-4 md:mx-8">
+        <legend class="px-1 font-medium text-heading">{{ $t('settings.role_presets.settings_menu') }}</legend>
+        <p class="text-sm text-muted">{{ $t('settings.role_presets.settings_menu_hint') }}</p>
+        <label v-for="key in settingsMenuKeys" :key="key" class="flex items-center gap-2 text-sm text-body">
+          <input v-model="settingsMenu[key]" type="checkbox" />
+          {{ $t(`settings.role_presets.menu_${key}`) }}
+        </label>
+      </fieldset>
+
       <AbilityMatrix v-model="abilities" :abilities="catalogue" :readonly="readonly" :error="abilitiesError" />
 
       <div class="z-0 flex justify-end p-4 border-t border-solid border-line-default">
         <BaseButton
-          class="text-sm"
-          :class="{ 'me-3': !readonly }"
+          class="me-3 text-sm"
           variant="primary-outline"
           type="button"
           @click="emit('close')"
         >
-          {{ readonly ? $t('general.close') : $t('general.cancel') }}
+          {{ $t('general.cancel') }}
         </BaseButton>
-        <BaseButton v-if="!readonly" :loading="isSaving" :disabled="isSaving" variant="primary" type="submit">
+        <BaseButton :loading="isSaving" :disabled="isSaving" variant="primary" type="submit">
           <template #left="slotProps">
             <BaseIcon name="ArrowDownOnSquareIcon" :class="slotProps.class" />
           </template>

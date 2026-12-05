@@ -44,6 +44,15 @@
     "create_description": "Completa el registro para empezar"
   },
   "settings": {
+    "role_presets": {
+      "owner_hint": "Owner conserva todos sus permisos. Puedes cambiar qué ajustes se muestran en su menú.",
+      "settings_menu": "Menú de ajustes de la empresa",
+      "settings_menu_hint": "Elige los enlaces que se muestran para este rol. El acceso depende de los permisos del usuario.",
+      "menu_company_info": "Información de la empresa",
+      "menu_preferences": "Preferencias",
+      "menu_exchange_rate": "Tasa de cambio",
+      "menu_tax_types": "Tipos de impuestos"
+    },
     "company_info": {
       "catalog_type": "Tipo de catálogo",
       "catalog_products": "Productos",

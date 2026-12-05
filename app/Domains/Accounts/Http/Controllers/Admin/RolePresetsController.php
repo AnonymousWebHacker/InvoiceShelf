@@ -10,6 +10,7 @@ use App\Domains\Accounts\Http\Resources\RolePresetResource;
 use App\Domains\Accounts\Models\RolePreset;
 use App\Platform\Http\Controller;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 
 /**
  * The super administrator's role presets. Every change reaches every company.
@@ -33,7 +34,17 @@ class RolePresetsController extends Controller
     public function update(RolePresetRequest $request, RolePreset $rolePreset)
     {
         try {
-            $this->presets->update($rolePreset, $request->validated('title'), $request->validated('abilities'));
+            DB::transaction(function () use ($request, $rolePreset): void {
+                $visibility = $request->validated('settings_menu');
+
+                if (! $rolePreset->isOwner() || $visibility === null) {
+                    $this->presets->update($rolePreset, $request->validated('title'), $request->validated('abilities'));
+                }
+
+                if ($visibility !== null) {
+                    $rolePreset->setSettingsMenu($visibility);
+                }
+            });
         } catch (RolePresetLocked $e) {
             return respondJson('role_preset_locked', $e->getMessage());
         }

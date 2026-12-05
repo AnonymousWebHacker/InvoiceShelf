@@ -29,6 +29,7 @@ class RolePresetResource extends JsonResource
             'title' => $preset->title,
             'is_owner' => $preset->isOwner(),
             'role_name' => $preset->roleName(),
+            'settings_menu' => $preset->settingsMenu(),
             'abilities' => $preset->isOwner()
                 ? array_column(app(AbilityCatalog::class)->all(), 'ability')
                 : ($preset->abilities ?? []),

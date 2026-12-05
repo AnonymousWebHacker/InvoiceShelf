@@ -3,6 +3,7 @@
 namespace App\Platform\Operations\Http\Company;
 
 use App\Domains\Accounts\Application\MemberVisibleSettings;
+use App\Domains\Accounts\Application\RolePresetService;
 use App\Domains\Accounts\Http\Resources\CompanyInvitationResource;
 use App\Domains\Accounts\Http\Resources\CompanyResource;
 use App\Domains\Accounts\Http\Resources\UserResource;
@@ -38,6 +39,7 @@ class BootstrapController extends Controller
     public function __construct(
         private readonly MemberVisibleSettings $memberVisibleSettings,
         private readonly AnnouncementService $announcements,
+        private readonly RolePresetService $rolePresets,
     ) {}
 
     /**
@@ -128,7 +130,7 @@ class BootstrapController extends Controller
         // Both menus are resolved against the abilities Bouncer has cached so
         // far, i.e. before the refresh further down. Keep that order.
         $mainMenu = $this->mainMenuWithModules($user);
-        $settingMenu = $this->generateMenu('setting_menu', $user);
+        $settingMenu = $this->rolePresets->visibleSettingsMenu($this->generateMenu('setting_menu', $user), $user);
 
         // Every member gets this payload, so it carries no credentials: the
         // mail transport and module settings stay behind their own endpoints.

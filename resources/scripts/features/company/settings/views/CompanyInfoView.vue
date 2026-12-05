@@ -308,7 +308,7 @@ async function updateCompanyData(): Promise<void> {
           <BaseInput v-model="companyForm.address.zip" />
         </BaseInputGroup>
 
-        <div>
+        <div class="md:col-span-2">
           <BaseInputGroup :label="$t('settings.company_info.address')">
             <BaseTextarea v-model="companyForm.address.address_street_1" rows="2" />
           </BaseInputGroup>
@@ -320,14 +320,13 @@ async function updateCompanyData(): Promise<void> {
           />
         </div>
 
-        <div class="space-y-6">
-          <BaseInputGroup :label="$t('settings.company_info.tax_id')">
-            <BaseInput v-model="companyForm.tax_id" type="text" />
-          </BaseInputGroup>
-          <BaseInputGroup :label="$t('settings.company_info.vat_id')">
-            <BaseInput v-model="companyForm.vat_id" type="text" />
-          </BaseInputGroup>
-        </div>
+        <BaseInputGroup :label="$t('settings.company_info.tax_id')">
+          <BaseInput v-model="companyForm.tax_id" type="text" />
+        </BaseInputGroup>
+
+        <BaseInputGroup :label="$t('settings.company_info.vat_id')">
+          <BaseInput v-model="companyForm.vat_id" type="text" />
+        </BaseInputGroup>
 
         <CustomFieldInput
           v-for="field in customFields"

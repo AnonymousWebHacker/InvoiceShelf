@@ -2,6 +2,7 @@
 
 namespace App\Domains\Accounts\Models;
 
+use App\Platform\Operations\Models\Setting;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -26,6 +27,40 @@ class RolePreset extends Model
 
     /** How the name of a company's copy of any other preset starts. */
     public const ROLE_PREFIX = 'preset:';
+
+    public const SETTINGS_MENU = [
+        'company_info' => '/admin/settings/company-info',
+        'preferences' => '/admin/settings/preferences',
+        'exchange_rate' => '/admin/settings/exchange-rate',
+        'tax_types' => '/admin/settings/tax-types',
+    ];
+
+    public static function settingsMenuDefaults(bool $owner): array
+    {
+        return [
+            'company_info' => $owner,
+            'preferences' => $owner,
+            'exchange_rate' => ! $owner,
+            'tax_types' => ! $owner,
+        ];
+    }
+
+    public function settingsMenu(): array
+    {
+        $stored = json_decode((string) Setting::getSetting($this->settingsMenuOption()), true);
+
+        return array_replace(self::settingsMenuDefaults($this->isOwner()), $stored ?? []);
+    }
+
+    public function setSettingsMenu(array $visibility): void
+    {
+        Setting::setSetting($this->settingsMenuOption(), json_encode($visibility, JSON_THROW_ON_ERROR));
+    }
+
+    public function settingsMenuOption(): string
+    {
+        return 'role_preset_settings_menu.'.$this->id;
+    }
 
     protected $table = 'role_presets';
 

@@ -199,6 +199,30 @@ describe('the super administrator', function () {
             ->assertUnprocessable()->assertJsonPath('error', 'role_preset_locked');
     });
 
+    test('edits the Owner menu without changing the preset permissions or title', function () {
+        $owner = RolePreset::query()->where('key', 'owner')->firstOrFail();
+        $visibility = RolePreset::settingsMenuDefaults(true);
+        $visibility['preferences'] = false;
+        $visibility['exchange_rate'] = true;
+
+        putJson("api/v1/super-admin/role-presets/{$owner->id}", [
+            'title' => 'Ignored title',
+            'abilities' => ['view-invoice'],
+            'settings_menu' => $visibility,
+        ])->assertOk()
+            ->assertJsonPath('data.title', 'Owner')
+            ->assertJsonPath('data.settings_menu', $visibility);
+
+        $member = presetMember($this->company, 'owner');
+        Sanctum::actingAs($member, ['*']);
+        $menu = getJson('api/v1/bootstrap', ['company' => $this->company->id])
+            ->assertOk()->json('setting_menu');
+
+        expect(array_column($menu, 'link'))
+            ->toContain('/admin/settings/company-info', '/admin/settings/exchange-rate')
+            ->not->toContain('/admin/settings/preferences', '/admin/settings/tax-types');
+    });
+
     test('cannot remove a preset a member holds or an invitation offers', function () {
         $readOnly = RolePreset::query()->where('key', 'read-only')->firstOrFail();
         $member = presetMember($this->company, 'preset:read-only');

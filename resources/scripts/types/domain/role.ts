@@ -10,15 +10,23 @@ export interface Ability {
   updated_at: string
 }
 
+export interface RoleSettingsMenu {
+  company_info: boolean
+  preferences: boolean
+  exchange_rate: boolean
+  tax_types: boolean
+}
+
 /** A role the super administrator defines for every company. */
 export interface RolePreset {
   id: number
   key: string
   title: string
-  /** The Owner preset: every ability, cannot be changed or removed. */
+  /** The Owner preset: every ability, cannot be removed. */
   is_owner: boolean
   role_name: string
   abilities: string[]
+  settings_menu: RoleSettingsMenu
 }
 
 export interface Role {

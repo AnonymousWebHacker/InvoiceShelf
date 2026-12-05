@@ -1,11 +1,12 @@
 import { client } from '../client'
 import { API } from '../endpoints'
-import type { RolePreset } from '../../types/domain/role'
+import type { RolePreset, RoleSettingsMenu } from '../../types/domain/role'
 import type { AbilityDefinition } from '../../features/shared/roles/abilities'
 
 export interface RolePresetPayload {
   title: string
   abilities: string[]
+  settings_menu?: RoleSettingsMenu
 }
 
 /**

@@ -30,10 +30,6 @@ const currentSetting = ref<DropdownMenuItem | undefined>(undefined)
 
 const dropdownMenuItems = computed<DropdownMenuItem[]>(() => {
   const items = (globalStore.settingMenu as SettingMenuItem[])
-    .filter((item) => !userStore.currentUser?.can_manage_company_profile || ![
-      '/admin/settings/exchange-rate',
-      '/admin/settings/tax-types',
-    ].includes(item.link))
     .map((item) => ({
       ...item,
       title: t(item.title),

@@ -105,7 +105,7 @@ onMounted(load)
         </div>
 
         <BaseButton size="sm" variant="white" @click="open(preset)">
-          {{ preset.is_owner ? $t('general.view') : $t('general.edit') }}
+          {{ $t('general.edit') }}
         </BaseButton>
         <BaseButton
           v-if="!preset.is_owner"

@@ -9,6 +9,7 @@ use App\Domains\Accounts\Models\Company;
 use App\Domains\Accounts\Models\CompanyInvitation;
 use App\Domains\Accounts\Models\RolePreset;
 use App\Domains\Accounts\Models\User;
+use App\Platform\Operations\Models\Setting;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -50,6 +51,24 @@ class RolePresetService
         return $presets
             ->sortBy(fn (RolePreset $preset) => $preset->isOwner() ? 0 : 1, SORT_NUMERIC)
             ->values();
+    }
+
+    public function visibleSettingsMenu(array $menu, User $user): array
+    {
+        $roleKeys = $user->roles()->pluck('roles.name')->map(RolePreset::keyFromRoleName(...))->filter();
+        $owner = $user->isOwner() || $roleKeys->contains(RolePreset::OWNER);
+        $presets = RolePreset::query()->whereIn('key', $owner ? [RolePreset::OWNER] : $roleKeys)->get();
+        $visibility = $presets->map(fn (RolePreset $preset) => $preset->settingsMenu());
+
+        if ($visibility->isEmpty()) {
+            $visibility->push(RolePreset::settingsMenuDefaults($owner));
+        }
+
+        return array_values(array_filter($menu, function (array $item) use ($visibility): bool {
+            $key = array_search($item['link'], RolePreset::SETTINGS_MENU, true);
+
+            return $key === false || $visibility->contains(fn (array $settings) => $settings[$key]);
+        }));
     }
 
     /**
@@ -147,6 +166,7 @@ class RolePresetService
                 BouncerFacade::scope()->onceTo((int) $role->scope, fn () => $role->delete());
             }
 
+            Setting::query()->where('option', $preset->settingsMenuOption())->delete();
             $preset->delete();
         });
 

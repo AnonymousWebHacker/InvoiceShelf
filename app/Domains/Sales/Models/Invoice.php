@@ -714,24 +714,32 @@ class Invoice extends Model implements HasMedia
             return false;
         }
 
-        $address = $this->customer->billingAddress
-            ? $this->getFormattedString(CompanySetting::getSetting('invoice_billing_address_format', $this->company_id))
-            : '';
-        $lines = [$this->customer->name, $this->customer->phone, $this->customer->email];
-        $addressText = html_entity_decode(strip_tags($address), ENT_QUOTES, 'UTF-8');
+        $contact = $this->customer;
+        $lines = collect([$contact->name, $contact->phone, $contact->email])
+            ->filter(fn ($value) => filled($value))
+            ->unique()
+            ->map(fn ($value) => e($value))
+            ->implode('<br />');
 
-        foreach (array_reverse($lines) as $value) {
-            if (filled($value) && ! str_contains($addressText, $value)) {
-                $address = e($value).'<br />'.$address;
-            }
+        $address = $contact->billingAddress;
+        $format = $address ? (string) CompanySetting::getSetting('invoice_billing_address_format', $this->company_id) : '';
+        $omitted = ['{CONTACT_DISPLAY_NAME}', '{CONTACT_PHONE}', '{CONTACT_EMAIL}'];
+
+        if (trim((string) $address?->name) === trim((string) $contact->name)) {
+            $omitted[] = '{BILLING_ADDRESS_NAME}';
+        }
+        if (trim((string) $address?->phone) === trim((string) $contact->phone)) {
+            $omitted[] = '{BILLING_PHONE}';
         }
 
-        return $address ?: false;
+        $postal = $format === '' ? '' : trim($this->getFormattedString(str_replace($omitted, '', $format)));
+
+        return implode('<br />', array_filter([$lines, $postal])) ?: false;
     }
 
     private function billingContactFingerprint(): string
     {
-        return hash('sha256', serialize($this->customer?->only(['name', 'phone', 'email'])));
+        return hash('sha256', 'ordered:'.serialize($this->customer?->only(['name', 'phone', 'email'])));
     }
 
     /**
