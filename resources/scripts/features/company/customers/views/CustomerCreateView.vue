@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
@@ -19,6 +19,7 @@ import { useCompanyStore } from '../../../../stores/company.store'
 import CustomFieldsSection from '@/scripts/features/shared/custom-fields/CustomFieldsSection.vue'
 import CopyInputField from '@/scripts/features/company/customers/components/CopyInputField.vue'
 import { customerBaseUrl } from '@/scripts/utils/documents'
+import { extractValidationErrors, getErrorTranslationKey } from '@/scripts/utils/error-handling'
 import ExtensionSlot from '@/scripts/extensions/ExtensionSlot.vue'
 import { entityFormContext } from '@/scripts/extensions/records'
 import { useEntitySaveHooks } from '@/scripts/composables/use-entity-save-hooks'
@@ -36,6 +37,8 @@ const route = useRoute()
 
 const isFetchingInitialData = ref<boolean>(false)
 const isSaving = ref<boolean>(false)
+const saveErrors = ref<string[]>([])
+const saveErrorSummary = ref<HTMLElement | null>(null)
 
 const isEdit = computed<boolean>(() => route.name === 'customers.edit')
 
@@ -144,6 +147,7 @@ customerStore.resetCurrentCustomer()
 customerStore.fetchCustomerInitialSettings(isEdit.value)
 
 async function submitCustomerData(): Promise<void> {
+  saveErrors.value = []
   v$.value.$touch()
 
   if (v$.value.$invalid) {
@@ -166,8 +170,16 @@ async function submitCustomerData(): Promise<void> {
     if (!handled) {
       router.push(`/admin/customers/${response.data.id}/view`)
     }
-  } catch {
+  } catch (error) {
     isSaving.value = false
+    saveErrors.value = [...new Set(Object.values(extractValidationErrors(error)).flat())].map(
+      (message) => {
+        const key = getErrorTranslationKey(message)
+        return key ? t(key) : message
+      }
+    )
+    await nextTick()
+    saveErrorSummary.value?.focus()
   }
 }
 </script>
@@ -201,6 +213,16 @@ async function submitCustomerData(): Promise<void> {
           </BaseButton>
         </template>
       </BasePageHeader>
+
+      <ul
+        v-if="saveErrors.length"
+        ref="saveErrorSummary"
+        role="alert"
+        tabindex="-1"
+        class="list-disc rounded-lg bg-alert-error-bg py-3 ps-8 pe-4 text-sm text-alert-error-text"
+      >
+        <li v-for="message in saveErrors" :key="message">{{ message }}</li>
+      </ul>
 
       <BaseCard container-class="p-4 md:p-5">
         <!-- Basic Info -->
