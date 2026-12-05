@@ -17,6 +17,22 @@ const currentLogo = computed(() => {
   return path && !removeLogo.value ? assetUrl('/storage/' + path) : null
 })
 
+const themes = ['light', 'dark'] as const
+type LogoTheme = typeof themes[number]
+const themeFiles = ref<Partial<Record<LogoTheme, File>>>({})
+const resetThemes = ref<Partial<Record<LogoTheme, boolean>>>({})
+const uploadFields = ref(0)
+
+function selectThemeLogo(theme: LogoTheme, event: Event): void {
+  themeFiles.value[theme] = (event.target as HTMLInputElement).files?.[0]
+  if (themeFiles.value[theme]) resetThemes.value[theme] = false
+}
+
+function storedThemeLogo(theme: LogoTheme): string | null {
+  const path = globalStore.globalSettings?.[`service_logo_${theme}`]
+  return path && !resetThemes.value[theme] ? assetUrl('/storage/' + path) : null
+}
+
 function selectLogo(event: Event): void {
   logo.value = (event.target as HTMLInputElement).files?.[0] ?? null
   if (logo.value) removeLogo.value = false
@@ -29,19 +45,35 @@ async function saveBranding(): Promise<void> {
     admin_page_title: serviceName.value.trim() || null,
   }
 
-  let data: { settings: typeof settings } | FormData = { settings }
-  if (logo.value) {
-    data = new FormData()
-    data.append('settings[admin_page_title]', serviceName.value.trim())
-    data.append('service_logo', logo.value)
-  } else if (removeLogo.value) {
+  if (removeLogo.value) {
     settings.admin_portal_logo = null
     settings.login_page_logo = null
+  }
+  for (const theme of themes) {
+    if (resetThemes.value[theme]) settings[`service_logo_${theme}`] = null
+  }
+
+  const uploads = new FormData()
+  if (logo.value) uploads.append('service_logo', logo.value)
+  for (const theme of themes) {
+    const file = themeFiles.value[theme]
+    if (file) uploads.append(`logo_${theme}`, file)
+  }
+
+  let data: { settings: typeof settings } | FormData = { settings }
+  if ([...uploads.keys()].length) {
+    for (const [key, value] of Object.entries(settings)) {
+      uploads.append(`settings[${key}]`, value ?? '')
+    }
+    data = uploads
   }
 
   try {
     await globalStore.updateGlobalSettings({ data, message: t('general.setting_updated') })
     document.title = settings.admin_page_title || 'InvoiceShelf'
+    themeFiles.value = {}
+    resetThemes.value = {}
+    uploadFields.value++
     logo.value = null
     removeLogo.value = false
     if (fileInput.value) fileInput.value.value = ''
@@ -82,6 +114,19 @@ const showSidebarGroupLabels = computed<boolean>({
         <img v-if="currentLogo" :src="currentLogo" alt="" class="h-10 max-w-full object-contain" />
         <input ref="fileInput" type="file" accept="image/png,image/jpeg,image/webp" class="block max-w-full text-sm" @change="selectLogo" />
       </label>
+      <p class="text-xs text-muted">{{ $t('settings.appearance.theme_logo_help') }}</p>
+      <div :key="uploadFields" class="grid gap-4 sm:grid-cols-2">
+        <div v-for="theme in themes" :key="theme" class="min-w-0 space-y-2">
+          <label class="block space-y-2">
+            <span class="block text-sm font-medium">{{ $t(`settings.appearance.logo_${theme}`) }}</span>
+            <img v-if="storedThemeLogo(theme)" :src="storedThemeLogo(theme) ?? undefined" alt="" class="h-12 w-full rounded-md object-contain p-1" :class="theme === 'dark' ? 'bg-chrome-lit' : 'bg-chrome-fg'" />
+            <input type="file" accept="image/png,image/jpeg,image/webp" class="block w-full text-sm" @change="selectThemeLogo(theme, $event)" />
+          </label>
+          <BaseButton v-if="storedThemeLogo(theme) && !themeFiles[theme]" type="button" variant="primary-outline" @click="resetThemes[theme] = true">
+            {{ $t('settings.appearance.restore_logo') }}
+          </BaseButton>
+        </div>
+      </div>
       <div class="flex flex-wrap gap-3">
         <BaseButton v-if="currentLogo && !logo" type="button" variant="primary-outline" @click="removeLogo = true">
           {{ $t('settings.appearance.restore_logo') }}

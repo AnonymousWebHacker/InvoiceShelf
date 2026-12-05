@@ -5,6 +5,7 @@ namespace App\Platform\Operations\Http\Requests;
 use App\Platform\Operations\Models\Setting;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * Payload for a bulk write to the settings store.
@@ -31,7 +32,7 @@ class SettingRequest extends FormRequest
         return [
             'settings' => [
                 'bail',
-                'required_without:service_logo',
+                'required_without_all:service_logo,logo_light,logo_dark',
                 'array',
                 function (string $attribute, mixed $value, Closure $fail): void {
                     $refused = array_diff(array_keys($value), Setting::SHELL_SETTINGS);
@@ -44,6 +45,10 @@ class SettingRequest extends FormRequest
             'settings.admin_page_title' => ['sometimes', 'nullable', 'string', 'max:100'],
             'settings.admin_portal_logo' => ['sometimes', 'nullable', 'string', 'max:255'],
             'settings.login_page_logo' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'settings.service_logo_light' => ['sometimes', 'nullable', Rule::in([null])],
+            'logo_light' => ['sometimes', 'file', 'mimes:png,jpg,jpeg,webp', 'dimensions:max_width=2048,max_height=2048', 'max:1024'],
+            'settings.service_logo_dark' => ['sometimes', 'nullable', Rule::in([null])],
+            'logo_dark' => ['sometimes', 'file', 'mimes:png,jpg,jpeg,webp', 'dimensions:max_width=2048,max_height=2048', 'max:1024'],
             'service_logo' => ['sometimes', 'file', 'mimes:png,jpg,jpeg,webp', 'dimensions:max_width=2048,max_height=2048', 'max:1024'],
         ];
     }

@@ -25,6 +25,8 @@ declare global {
     customer_logo?: string
     customer_page_title?: string
     service_name?: string | null
+    service_logo_light?: string | null
+    service_logo_dark?: string | null
     login_page_logo?: string
     login_page_heading?: string
     login_page_description?: string

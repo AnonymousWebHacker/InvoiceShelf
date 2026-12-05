@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col items-center justify-center h-screen" role="status">
-    <img v-if="logo" :src="logo" alt="" class="mb-3 h-12 max-w-48 object-contain" />
-    <p v-if="serviceName" class="mb-6 text-lg font-semibold text-heading">{{ serviceName }}</p>
+    <img v-if="logo" :src="logo" alt="" class="mb-6 h-12 max-w-48 object-contain" />
+    <p v-if="serviceName && !themedLogo" class="mb-6 text-lg font-semibold text-heading">{{ serviceName }}</p>
     <MainLogo v-else-if="!logo" class="w-auto h-10 mb-6 text-heading" aria-hidden="true" />
     <span class="sr-only">{{ $t('general.loading') }}</span>
     <div class="flex space-x-1.5" aria-hidden="true">
@@ -16,14 +16,16 @@
 import { computed } from 'vue'
 import { assetUrl } from '@/scripts/config/runtime'
 import { useGlobalStore } from '@/scripts/stores/global.store'
+import { useServiceLogo } from '@/scripts/composables/use-service-logo'
 import MainLogo from '@/scripts/components/icons/MainLogo.vue'
 
 const globalStore = useGlobalStore()
 const serviceName = computed(() => globalStore.globalSettings?.admin_page_title || window.service_name)
+const themedLogo = useServiceLogo()
 const logo = computed(() => {
   const path = globalStore.globalSettings?.admin_portal_logo
 
-  return path ? assetUrl('/storage/' + path) : window.login_page_logo
+  return themedLogo.value || (path ? assetUrl('/storage/' + path) : window.login_page_logo)
 })
 </script>
 

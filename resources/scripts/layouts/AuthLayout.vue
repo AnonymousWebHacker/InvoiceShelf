@@ -17,8 +17,8 @@
         <img
           v-else
           :src="loginPageLogo"
-          alt="InvoiceShelf"
-          class="h-12 w-auto"
+          :alt="windowServiceName"
+          class="h-12 max-w-64 object-contain"
         />
       </div>
 
@@ -61,6 +61,7 @@ import { computed, shallowRef } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import NotificationRoot from '@/scripts/components/notifications/NotificationRoot.vue'
+import { useServiceLogo } from '@/scripts/composables/use-service-logo'
 import MainLogo from '@/scripts/components/icons/MainLogo.vue'
 import PoweredBy from '@/scripts/components/layout/PoweredBy.vue'
 
@@ -138,8 +139,7 @@ const showHeading = computed<boolean>(() => {
 
 const copyrightText = computed<string | null>(() => window.copyright_text ?? null)
 
-const loginPageLogo = computed<string | false>(() => {
-  if (window.login_page_logo) return window.login_page_logo
-  return false
-})
+const themedLogo = useServiceLogo()
+const windowServiceName = window.service_name || 'InvoiceShelf'
+const loginPageLogo = computed(() => themedLogo.value || window.login_page_logo)
 </script>

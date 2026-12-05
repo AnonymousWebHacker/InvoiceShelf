@@ -8,5 +8,8 @@
 
 <script setup lang="ts">
 import { ConfigProvider } from 'reka-ui'
+import { useTheme } from '@/scripts/composables/use-theme'
 import { direction } from '@/scripts/utils/direction'
+
+useTheme()
 </script>

@@ -118,6 +118,8 @@ test('a module that registers only a style still appears', function () {
 
 test('branding follows the instance settings and answers null when unset', function () {
     expect(getJson('/api/v1/app/client-manifest')->assertOk()->json('branding'))->toBe([
+        'service_logo_light' => null,
+        'service_logo_dark' => null,
         'service_name' => null,
         'login_page_logo' => null,
         'login_page_heading' => null,
@@ -128,6 +130,7 @@ test('branding follows the instance settings and answers null when unset', funct
 
     Setting::setSettings([
         'admin_page_title' => 'Saldar',
+        'service_logo_dark' => 'branding/logo-dark.png',
         'login_page_logo' => 'branding/logo.png',
         'login_page_heading' => 'Welcome back',
         'login_page_description' => 'Sign in to keep invoicing.',
@@ -135,6 +138,8 @@ test('branding follows the instance settings and answers null when unset', funct
     ]);
 
     expect(getJson('/api/v1/app/client-manifest')->assertOk()->json('branding'))->toBe([
+        'service_logo_light' => null,
+        'service_logo_dark' => url('/storage/branding/logo-dark.png'),
         'service_name' => 'Saldar',
         // Absolute, because a client has no origin of its own to resolve
         // "/storage/..." against.

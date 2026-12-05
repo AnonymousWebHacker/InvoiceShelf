@@ -26,6 +26,8 @@ class ViewServiceProvider extends ServiceProvider
     {
         $branding = [
             'login_page_logo',
+            'service_logo_light',
+            'service_logo_dark',
             'login_page_heading',
             'login_page_description',
             'admin_page_title',

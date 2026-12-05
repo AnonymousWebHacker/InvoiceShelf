@@ -57,6 +57,8 @@
         window.customer_page_title = "{{$customer_page_title}}"
 
         @endif
+        window.service_logo_light = @json($service_logo_light ? asset('storage/'.$service_logo_light) : null);
+        window.service_logo_dark = @json($service_logo_dark ? asset('storage/'.$service_logo_dark) : null);
         window.service_name = @json($admin_page_title ?? null);
 
         @if(isset($login_page_logo))

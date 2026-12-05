@@ -73,6 +73,8 @@ class ClientManifestService
     {
         $stored = Setting::getSettings([
             'admin_page_title',
+            'service_logo_light',
+            'service_logo_dark',
             'login_page_logo',
             'login_page_heading',
             'login_page_description',
@@ -80,6 +82,8 @@ class ClientManifestService
         ]);
 
         return [
+            'service_logo_light' => $this->storageUrl($stored->get('service_logo_light')),
+            'service_logo_dark' => $this->storageUrl($stored->get('service_logo_dark')),
             'service_name' => $stored->get('admin_page_title'),
             'login_page_logo' => $this->storageUrl($stored->get('login_page_logo')),
             'login_page_heading' => $stored->get('login_page_heading'),

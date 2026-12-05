@@ -14,7 +14,7 @@ const currentTheme = ref<Theme>(
   (ls.get<string>(LS_KEYS.THEME) as Theme) ?? THEME.SYSTEM
 )
 
-let mediaQueryCleanup: (() => void) | null = null
+export const isDarkTheme = ref(document.documentElement.dataset.theme === 'dark')
 
 /**
  * Apply the correct data-theme attribute to the document element.
@@ -26,6 +26,8 @@ function applyThemeToDocument(theme: Theme): void {
     theme === THEME.DARK ||
     (theme === THEME.SYSTEM &&
       window.matchMedia('(prefers-color-scheme: dark)').matches)
+
+  isDarkTheme.value = prefersDark
 
   if (prefersDark) {
     document.documentElement.setAttribute('data-theme', 'dark')
@@ -40,6 +42,8 @@ function applyThemeToDocument(theme: Theme): void {
  * when set to "system" mode.
  */
 export function useTheme(): UseThemeReturn {
+  let mediaQueryCleanup: (() => void) | null = null
+
   /**
    * Set and persist the current theme.
    *

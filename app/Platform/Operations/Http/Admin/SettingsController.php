@@ -46,6 +46,14 @@ class SettingsController extends Controller
             $settings['login_page_logo'] = $path;
         }
 
+        foreach (['light', 'dark'] as $theme) {
+            if ($request->hasFile('logo_'.$theme)) {
+                $path = $request->file('logo_'.$theme)->store('branding', 'public');
+                abort_if($path === false, 500);
+                $settings['service_logo_'.$theme] = $path;
+            }
+        }
+
         Setting::setSettings($settings);
 
         return response()->json(['success' => true, $settings]);
