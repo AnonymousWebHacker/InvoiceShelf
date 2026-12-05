@@ -172,7 +172,7 @@ class InvoicesController extends Controller
 
         $envelope = $defaults->for($invoice, CompanySetting::getSetting('language', $invoice->company_id) ?: 'en');
         $paymentRecipients = [];
-        $testRecipient = (int) config('invoiceshelf.yape_email_pilot.test_invoice_id') === $invoice->id
+        $testRecipient = (int) config('invoiceshelf.yape_email_pilot.company_id') === (int) $invoice->company_id
             ? config('invoiceshelf.yape_email_pilot.test_recipient')
             : null;
 
