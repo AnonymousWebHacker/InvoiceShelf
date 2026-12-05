@@ -27,6 +27,8 @@ class RestrictPortalHost
      */
     private const PORTAL_PATHS = [
         '#^up$#',
+        '#^site\.webmanifest$#',
+        '#^app-install-icon/(180|192|512)\.png$#',
         '#^sanctum/csrf-cookie$#',
         '#^api/v1/app/version$#',
         '#^[^/]+/customer(/.*)?$#',
