@@ -24,6 +24,7 @@ class MarketplaceInstaller
     public function __construct(
         private MarketplaceClient $client,
         private MarketplaceOperationLease $operations,
+        private YapeGitHubRelease $github,
     ) {}
 
     /**
@@ -39,21 +40,39 @@ class MarketplaceInstaller
         $workspace = null;
 
         try {
-            $release = $this->release($slug, $version, $channel);
-            $manifest = $release['manifest'];
-            $moduleName = $this->moduleName($manifest);
-            $this->assertManifestIdentity($manifest, $slug, $version, $moduleName);
-            $this->assertCompatible($manifest, $channel);
+            $githubUpdate = $slug === YapeGitHubRelease::SLUG;
+            $manifest = null;
+            if ($githubUpdate) {
+                $moduleName = YapeGitHubRelease::MODULE;
+                $artifact = $this->github->latest(fresh: true);
+                if (($artifact['version'] ?? null) !== $version) {
+                    throw new RuntimeException('This GitHub release is unavailable. Reload the module details.');
+                }
+            } else {
+                $release = $this->release($slug, $version, $channel);
+                $artifact = $release['artifact'];
+                $manifest = $release['manifest'];
+                $moduleName = $this->moduleName($manifest);
+                $this->assertManifestIdentity($manifest, $slug, $version, $moduleName);
+                $this->assertCompatible($manifest, $channel);
+            }
 
             $installed = InstalledModule::query()->where('name', $moduleName)->first();
+            if ($githubUpdate && (! $installed?->installed || ! File::isDirectory(base_path("Modules/{$moduleName}")))) {
+                throw new RuntimeException('GitHub updates require an existing module installation.');
+            }
             if ($installed !== null && $installed->installed && version_compare($version, $installed->version, '<=')) {
                 throw new RuntimeException('Downgrades and reinstalling the same release are not permitted.');
             }
 
             $workspace = $this->workspace((string) $operation->id);
             $zipPath = $workspace.'/artifact.zip';
-            $this->downloadArtifact($release['artifact'], $zipPath);
-            $this->validateArtifact($zipPath, $release['artifact']);
+            if ($githubUpdate) {
+                $this->github->download($artifact, $zipPath);
+            } else {
+                $this->downloadArtifact($artifact, $zipPath);
+            }
+            $this->validateArtifact($zipPath, $artifact);
 
             $extracted = $workspace.'/extracted';
             $this->extractAndValidate($zipPath, $extracted, $slug, $version, $moduleName, $manifest);
@@ -84,7 +103,7 @@ class MarketplaceInstaller
                         'slug' => $slug,
                         'version' => $version,
                         'installed' => true,
-                        'enabled' => true,
+                        'enabled' => $githubUpdate ? $installed->enabled : true,
                         'state' => 'installed',
                         'last_error' => null,
                         'last_failed_at' => null,
@@ -96,13 +115,17 @@ class MarketplaceInstaller
                 // module counts as enabled and its providers are registered and
                 // booted. A ModuleEnabledEvent listener therefore sees whatever
                 // the module declared to the SDK registry.
-                Module::register();
-                Module::find($moduleName)?->enable();
+                if (! $githubUpdate) {
+                    Module::register();
+                    Module::find($moduleName)?->enable();
+                }
                 Artisan::call('optimize:clear');
                 Artisan::call('queue:restart');
                 OpcacheReset::afterCodeChange();
                 ModuleInstalledEvent::dispatch($record);
-                ModuleEnabledEvent::dispatch($record);
+                if (! $githubUpdate) {
+                    ModuleEnabledEvent::dispatch($record);
+                }
                 $this->operations->finish($operation, 'completed');
                 $this->clean($workspace, $backup);
 
@@ -319,7 +342,7 @@ class MarketplaceInstaller
         return preg_match('/^'.$part.'(?:\s+'.$part.')*$/', $constraint) === 1;
     }
 
-    private function extractAndValidate(string $zipPath, string $destination, string $slug, string $version, string $moduleName, array $manifest): void
+    private function extractAndValidate(string $zipPath, string $destination, string $slug, string $version, string $moduleName, ?array $manifest): void
     {
         $zip = new ZipArchive;
         if ($zip->open($zipPath) !== true) {
@@ -385,17 +408,22 @@ class MarketplaceInstaller
 
         $moduleJson = $destination.'/'.$moduleName.'/module.json';
         $metadata = json_decode((string) File::get($moduleJson), true);
-        if (! is_array($metadata) || ! in_array($metadata['schema_version'] ?? null, [1, 2], true) || ($metadata['name'] ?? null) !== $moduleName || ! is_array($metadata['providers'] ?? null)
-            || ($manifest['slug'] ?? null) !== $slug || ($manifest['module_name'] ?? null) !== $moduleName || ($manifest['version'] ?? null) !== $version) {
-            throw new RuntimeException('Module metadata does not match the signed release manifest.');
+        if (! is_array($metadata) || ! in_array($metadata['schema_version'] ?? null, [1, 2], true) || ($metadata['name'] ?? null) !== $moduleName || ! is_array($metadata['providers'] ?? null)) {
+            throw new RuntimeException('Module archive contains invalid metadata.');
         }
 
         if (($metadata['slug'] ?? null) !== $slug || ($metadata['version'] ?? null) !== $version
-            || ($metadata['compatibility'] ?? null) !== ($manifest['compatibility'] ?? null)) {
-            throw new RuntimeException('Module package metadata does not match signed release compatibility.');
+            || ($manifest !== null && ($metadata['compatibility'] ?? null) !== ($manifest['compatibility'] ?? null))) {
+            throw new RuntimeException('Module package metadata does not match the requested release.');
         }
 
         $this->assertModuleManifest($metadata, $moduleName, $slug);
+        if ($manifest === null) {
+            $problems = ModuleCompatibility::problems($metadata['compatibility']);
+            if ($problems !== []) {
+                throw new RuntimeException($problems[0]);
+            }
+        }
         if (($metadata['schema_version'] ?? null) === 2) {
             $this->assertSchemaV2WithSdk($destination.'/'.$moduleName);
         }

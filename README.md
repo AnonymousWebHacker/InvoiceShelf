@@ -58,6 +58,12 @@ includes sample data and resets automatically.
 - Issue EN 16931 e-invoices: ZUGFeRD / Factur-X PDFs with the e-invoice XML
   embedded (3.x, with the official E-Invoicing module).
 
+Self-hosted installations of the Payment Gateway Manager module can update it
+from **Administration → Modules → Payment Gateway Manager**. When its GitHub
+repository publishes a newer stable release with the `PaymentGatewayManager.zip`
+asset, select **Update to** to install it on the server. The server must have
+outbound HTTPS access to GitHub and write access to `Modules/`.
+
 Optional official modules can add specialised features without making the core
 application heavier.
 

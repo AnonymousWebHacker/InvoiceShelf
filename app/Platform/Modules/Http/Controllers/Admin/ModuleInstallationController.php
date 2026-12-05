@@ -7,6 +7,8 @@ use App\Platform\Modules\Http\Requests\InstallMarketplaceModuleRequest;
 use App\Platform\Modules\Http\Requests\UninstallMarketplaceModuleRequest;
 use App\Platform\Modules\Marketplace\MarketplaceInstaller;
 use App\Platform\Modules\Marketplace\MarketplaceUninstaller;
+use App\Platform\Modules\Marketplace\YapeGitHubRelease;
+use App\Platform\Operations\Managed\ManagedMode;
 use Illuminate\Http\JsonResponse;
 
 class ModuleInstallationController extends Controller
@@ -15,8 +17,11 @@ class ModuleInstallationController extends Controller
     {
         $this->authorize('manage modules');
 
+        $slug = $request->string('slug')->toString();
+        abort_if($slug === YapeGitHubRelease::SLUG && ManagedMode::enabled(), 403);
+
         $response = $installer->install(
-            $request->string('slug')->toString(),
+            $slug,
             $request->string('version')->toString(),
             $request->string('channel')->toString() ?: (string) config('invoiceshelf.marketplace.channel', 'stable'),
         );

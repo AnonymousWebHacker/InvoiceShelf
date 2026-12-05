@@ -7,10 +7,12 @@ use App\Platform\Modules\Events\ModuleDisabledEvent;
 use App\Platform\Modules\Events\ModuleEnabledEvent;
 use App\Platform\Modules\Http\Resources\ModuleResource;
 use App\Platform\Modules\Marketplace\MarketplaceClient;
+use App\Platform\Modules\Marketplace\YapeGitHubRelease;
 use App\Platform\Modules\Models\Module as ModelsModule;
 use App\Platform\Modules\Runtime\DatabaseActivator;
 use App\Platform\Modules\Runtime\ModuleBundle;
 use App\Platform\Modules\Runtime\ModuleCompatibility;
+use App\Platform\Operations\Managed\ManagedMode;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
 use Nwidart\Modules\Facades\Module;
@@ -39,11 +41,20 @@ class ModulesController extends Controller
         ));
     }
 
-    public function show(string $module, MarketplaceClient $client)
+    public function show(string $module, MarketplaceClient $client, YapeGitHubRelease $github)
     {
         $this->authorize('manage modules');
 
         $local = $this->localCatalog(includeDetails: true)->get($module);
+        if ($module === YapeGitHubRelease::SLUG && $local !== null) {
+            $release = ManagedMode::enabled() ? null : $github->latest();
+            if ($release !== null && version_compare($release['version'], $local['latest_module_version'], '>')) {
+                $local['latest_module_version'] = $release['version'];
+            }
+
+            return (new ModuleResource($local))->additional(['meta' => ['modules' => []]]);
+        }
+
         $response = $client->module($module);
         $body = $response->json();
 
@@ -101,16 +112,6 @@ class ModulesController extends Controller
                     'icon' => 'ArrowTopRightOnSquareIcon',
                 ]]
                 : [];
-
-            $updateUrl = $metadata['update_url'] ?? null;
-            if ($includeDetails && is_string($updateUrl)
-                && preg_match('~\Ahttps://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/releases/latest/download/[A-Za-z0-9_.-]+\.zip\z~', $updateUrl)) {
-                $links[] = [
-                    'link' => $updateUrl,
-                    'label' => __('Download update'),
-                    'icon' => 'ArrowDownTrayIcon',
-                ];
-            }
 
             return [$slug => [
                 'id' => $slug,
