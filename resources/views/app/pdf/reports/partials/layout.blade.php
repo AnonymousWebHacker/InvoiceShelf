@@ -18,6 +18,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <title>@yield('report-title')</title>
     @include('app.pdf.partials.fonts')
     @include('app.pdf.reports.partials.styles')
