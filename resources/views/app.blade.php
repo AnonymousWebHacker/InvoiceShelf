@@ -6,7 +6,7 @@
     <title>{{ get_page_title(!Request::header('company')) }}</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     @php($installLogo = get_app_setting('admin_portal_logo'))
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ $installLogo ? route('site.install-icon', ['size' => 180, 'v' => hash('sha256', $installLogo)], false) : asset('favicons/apple-touch-icon.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ $installLogo ? route('site.install-icon', ['size' => 180, 'v' => hash('sha256', $installLogo.'|'.get_app_setting('install_icon_background'))], false) : asset('favicons/apple-touch-icon.png') }}">
     @include('partials.site-favicon')
     <link rel="manifest" href="{{ route('site.manifest', [], false) }}">
     @unless ($installLogo)

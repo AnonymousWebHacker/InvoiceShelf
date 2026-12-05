@@ -47,9 +47,11 @@ Route::get('/site.webmanifest', function () {
     $manifest['scope'] = '/';
 
     if ($logo) {
+        $iconVersion = hash('sha256', $logo.'|'.get_app_setting('install_icon_background'));
+
         foreach ($manifest['icons'] as &$icon) {
             $size = (int) $icon['sizes'];
-            $icon['src'] = route('site.install-icon', ['size' => $size, 'v' => hash('sha256', $logo)], false);
+            $icon['src'] = route('site.install-icon', ['size' => $size, 'v' => $iconVersion], false);
             if (! function_exists('imagecreatefromstring')) {
                 unset($icon['type'], $icon['sizes']);
             }
@@ -86,9 +88,16 @@ Route::get('/app-install-icon/{size}.png', function (string $size) {
     $width = max(1, (int) round(imagesx($source) * $scale));
     $height = max(1, (int) round(imagesy($source) * $scale));
     $icon = imagecreatetruecolor($edge, $edge);
-    imagealphablending($icon, false);
-    imagesavealpha($icon, true);
-    imagefill($icon, 0, 0, imagecolorallocatealpha($icon, 0, 0, 0, 127));
+    $background = (string) get_app_setting('install_icon_background');
+
+    if (preg_match('/^#[0-9a-fA-F]{6}$/D', $background)) {
+        $rgb = hexdec(substr($background, 1));
+        imagefill($icon, 0, 0, imagecolorallocate($icon, ($rgb >> 16) & 255, ($rgb >> 8) & 255, $rgb & 255));
+    } else {
+        imagealphablending($icon, false);
+        imagesavealpha($icon, true);
+        imagefill($icon, 0, 0, imagecolorallocatealpha($icon, 0, 0, 0, 127));
+    }
     imagecopyresampled($icon, $source, intdiv($edge - $width, 2), intdiv($edge - $height, 2), 0, 0, $width, $height, imagesx($source), imagesy($source));
 
     return response()->stream(fn () => imagepng($icon), 200, [

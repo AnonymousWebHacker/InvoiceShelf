@@ -32,6 +32,7 @@ class Setting extends Model
     public const SHELL_SETTINGS = [
         'admin_portal_theme',
         'admin_portal_logo',
+        'install_icon_background',
         'service_logo_light',
         'service_logo_dark',
         'login_page_logo',

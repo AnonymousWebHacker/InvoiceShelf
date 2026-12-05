@@ -50,6 +50,8 @@
       "description": "Personaliza el nombre del servicio, el logotipo y el menú lateral.",
       "service_name": "Nombre del servicio",
       "service_logo": "Logotipo predeterminado e icono de la pestaña",
+      "install_icon_background": "Fondo del icono de la app instalada",
+      "install_icon_background_help": "Escribe un color hexadecimal como #1B3659 o deja el campo vacío para usar transparencia.",
       "logo_light": "Logotipo para tema claro",
       "logo_dark": "Logotipo para tema oscuro",
       "theme_logo_help": "Los logotipos por tema se muestran en el inicio de sesión, la pantalla de carga y el menú lateral expandido.",

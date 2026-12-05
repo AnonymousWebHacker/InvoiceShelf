@@ -49,6 +49,7 @@ class SettingRequest extends FormRequest
             'logo_light' => ['sometimes', 'file', 'mimes:png,jpg,jpeg,webp', 'dimensions:max_width=2048,max_height=2048', 'max:1024'],
             'settings.service_logo_dark' => ['sometimes', 'nullable', Rule::in([null])],
             'logo_dark' => ['sometimes', 'file', 'mimes:png,jpg,jpeg,webp', 'dimensions:max_width=2048,max_height=2048', 'max:1024'],
+            'settings.install_icon_background' => ['sometimes', 'nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/D'],
             'service_logo' => ['sometimes', 'file', 'mimes:png,jpg,jpeg,webp', 'dimensions:max_width=2048,max_height=2048', 'max:1024'],
         ];
     }

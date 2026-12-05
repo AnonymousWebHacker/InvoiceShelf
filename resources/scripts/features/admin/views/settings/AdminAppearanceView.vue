@@ -8,6 +8,7 @@ const { t } = useI18n()
 const globalStore = useGlobalStore()
 
 const serviceName = ref(globalStore.globalSettings?.admin_page_title ?? '')
+const iconBackground = ref(globalStore.globalSettings?.install_icon_background ?? '')
 const logo = ref<File | null>(null)
 const removeLogo = ref(false)
 const saving = ref(false)
@@ -43,6 +44,7 @@ async function saveBranding(): Promise<void> {
 
   const settings: Record<string, string | null> = {
     admin_page_title: serviceName.value.trim() || null,
+    install_icon_background: iconBackground.value || null,
   }
 
   if (removeLogo.value) {
@@ -114,6 +116,10 @@ const showSidebarGroupLabels = computed<boolean>({
         <img v-if="currentLogo" :src="currentLogo" alt="" class="h-10 max-w-full object-contain" />
         <input ref="fileInput" type="file" accept="image/png,image/jpeg,image/webp" class="block max-w-full text-sm" @change="selectLogo" />
       </label>
+      <BaseInputGroup :label="$t('settings.appearance.install_icon_background')">
+        <BaseInput v-model="iconBackground" type="text" maxlength="7" pattern="#[0-9a-fA-F]{6}" placeholder="#1B3659" />
+        <p class="mt-1 text-xs text-muted">{{ $t('settings.appearance.install_icon_background_help') }}</p>
+      </BaseInputGroup>
       <p class="text-xs text-muted">{{ $t('settings.appearance.theme_logo_help') }}</p>
       <div :key="uploadFields" class="grid gap-4 sm:grid-cols-2">
         <div v-for="theme in themes" :key="theme" class="min-w-0 space-y-2">

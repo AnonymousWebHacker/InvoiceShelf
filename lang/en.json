@@ -1344,6 +1344,8 @@
       "description": "Customize the service name, logo and sidebar.",
       "service_name": "Service name",
       "service_logo": "Default logo and browser icon",
+      "install_icon_background": "Installed app icon background",
+      "install_icon_background_help": "Enter a hex color such as #1B3659, or leave blank for transparency.",
       "logo_light": "Light theme logo",
       "logo_dark": "Dark theme logo",
       "theme_logo_help": "The theme logos appear on sign-in, the loading screen and the expanded sidebar.",
