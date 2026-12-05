@@ -23,6 +23,7 @@ use App\Support\MoneyConversion;
 use App\Support\PublicToken;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
 use Illuminate\Validation\ValidationException;
 use Throwable;
@@ -227,15 +228,18 @@ class InvoiceService implements InvoicePdfDataProvider
         return true;
     }
 
-    public function sendInvoiceData(Invoice $invoice, array $data): array
+    public function sendInvoiceData(Invoice $invoice, array $data, ?string $paymentLabel = null): array
     {
         $data['invoice'] = $invoice->toArray();
         $data['customer'] = $invoice->customer->toArray();
         $data['company'] = Company::find($invoice->company_id);
         $data['subject'] = $invoice->getEmailString($data['subject']);
         $data['body'] = $invoice->getEmailString($data['body']);
-        $data['attach']['data'] = ($invoice->getEmailAttachmentSetting()) ? $this->getPdfData($invoice) : null;
         $data['payment_link'] = $this->paymentLinks->forInvoice($invoice);
+        $data['payment_label'] = $paymentLabel;
+        $data['attach']['data'] = ($paymentLabel !== null || $invoice->getEmailAttachmentSetting())
+            ? $this->getPdfData($invoice)
+            : null;
 
         return $data;
     }
@@ -249,7 +253,12 @@ class InvoiceService implements InvoicePdfDataProvider
 
     public function send(Invoice $invoice, array $data): array
     {
-        $data = $this->sendInvoiceData($invoice, $data);
+        // Module listeners may prepare a customer payment link before the
+        // email and its PDF are assembled. Previews have no side effects.
+        $paymentLabel = $invoice->isCreditNote()
+            ? null
+            : Event::until('invoiceshelf.invoice.preparing-payment-email', [$invoice, $data]);
+        $data = $this->sendInvoiceData($invoice, $data, is_string($paymentLabel) ? $paymentLabel : null);
 
         $this->mailConfigurator->applyCompanyConfig($invoice->company_id);
 

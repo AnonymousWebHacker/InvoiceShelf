@@ -64,6 +64,13 @@ repository publishes a newer stable release with the `PaymentGatewayManager.zip`
 asset, select **Update to** to install it on the server. The server must have
 outbound HTTPS access to GitHub and write access to `Modules/`.
 
+For the Payment Gateway Manager email pilot, set
+`YAPE_EMAIL_PILOT_COMPANY_ID` and `YAPE_EMAIL_PILOT_CUSTOMER_ID` to the internal
+IDs of the test company and customer. With a compatible, enabled module and
+receiver, sending that customer's PEN invoice directly to their saved email
+includes a simulated Yape checkout and the PDF. Both settings default to
+disabled. Use a mailbox you control.
+
 Optional official modules can add specialised features without making the core
 application heavier.
 

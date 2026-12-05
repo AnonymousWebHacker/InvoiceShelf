@@ -107,6 +107,12 @@ return [
     | keys for rotation or replace an existing key ID during an emergency roll.
     |
     */
+    // Opt-in for a single test customer of a single company.
+    'yape_email_pilot' => [
+        'company_id' => env('YAPE_EMAIL_PILOT_COMPANY_ID'),
+        'customer_id' => env('YAPE_EMAIL_PILOT_CUSTOMER_ID'),
+    ],
+
     'marketplace' => [
         'channel' => env('MARKETPLACE_CHANNEL', 'stable'),
         'module_api_version' => (string) env('MARKETPLACE_MODULE_API_VERSION', '1.6.0'),
