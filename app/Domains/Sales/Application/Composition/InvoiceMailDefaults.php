@@ -27,7 +27,7 @@ final class InvoiceMailDefaults
     {
         $body = CompanySetting::getSetting('invoice_mail_body', $invoice->company_id);
         if ($body === null || $this->plainText($body) === $this->plainText(self::STOCK_BODY)) {
-            $body = __(self::STOCK_BODY, [], $locale);
+            $body = preg_split('~</?br\s*/?>~i', __(self::STOCK_BODY, [], $locale), 2)[0];
         }
 
         return [

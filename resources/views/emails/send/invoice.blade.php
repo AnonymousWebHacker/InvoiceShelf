@@ -13,15 +13,33 @@
     {{-- The layout passes its main slot through Markdown. Keep the rendered
          HTML components in the subcopy slot so their indentation stays HTML. --}}
     @slot('subcopy')
-        <h1 style="font-size: 23px; margin: 0 0 16px;">
+        <h1 style="font-size: 26px; line-height: 1.25; margin: 0 0 18px;">
             @lang('pdf_invoice_label') {{ $data['invoice']['invoice_number'] }}
         </h1>
-        <p style="margin: 0 0 6px;">@lang('pdf_amount_due') <strong>{{ html_entity_decode(strip_tags($data['invoice']['formattedDueAmount'])) }}</strong></p>
-        <p style="margin: 0 0 20px;">@lang('pdf_invoice_due_date') <strong>{{ $data['invoice']['formattedDueDate'] ?: '—' }}</strong></p>
+        <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background-color: #f6f3fa; border: 1px solid #ebe4f1; border-radius: 12px; margin-bottom: 24px;">
+            <tr>
+                <td style="padding: 18px 20px;">
+                    <p style="margin: 0 0 6px;">@lang('pdf_bill_to') <strong>{{ $data['customer']['name'] ?? '' }}</strong></p>
+                    <p style="margin: 0 0 6px;">@lang('pdf_invoice_due_date') <strong>{{ $data['invoice']['formattedDueDate'] ?: '—' }}</strong></p>
+                    <p style="margin: 12px 0 0;">@lang('pdf_amount_due')<br>
+                        <strong style="font-size: 24px; line-height: 1.3;">{{ html_entity_decode(strip_tags($data['invoice']['formattedDueAmount'])) }}</strong>
+                    </p>
+                </td>
+            </tr>
+        </table>
+
         <div>{!! $data['body'] !!}</div>
+        @if($data['has_attachment'] ?? $data['attach']['data'])
+            <p style="margin: 12px 0 0;">@lang('invoice_mail.attachment')</p>
+        @endif
 
         @if(!empty($data['payment_link']))
-            @component('mail::button', ['url' => $data['payment_link'], 'color' => 'primary'])
+            <p style="margin: 8px 0 0;">@lang('invoice_mail.pay')</p>
+            @component('mail::button', [
+                'url' => $data['payment_link'],
+                'color' => 'primary',
+                'icon' => !empty($data['payment_label']) && Route::has('pgm.yape.logo') ? route('pgm.yape.logo') : null,
+            ])
                 {{ $data['payment_label'] ?? __('mail_pay_online') }}
             @endcomponent
             <p style="margin: 0; text-align: center;">

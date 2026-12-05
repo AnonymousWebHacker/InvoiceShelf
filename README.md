@@ -82,7 +82,9 @@ message, and shows the invoice details and eligible Yape action before preview.
 Custom messages stay editable. To test delivery to a controlled inbox with
 module 1.0.13 or later, set `YAPE_EMAIL_PILOT_TEST_INVOICE_ID` and
 `YAPE_EMAIL_PILOT_TEST_RECIPIENT`. The override applies to one invoice; the
-company and customer must already be in the pilot.
+company and customer must already be in the pilot. Invoice emails show the
+billed customer, balance, and due date, and note when a PDF is attached.
+Module 1.0.14 supplies the Yape logo for the email button and checkout.
 
 Optional official modules can add specialised features without making the core
 application heavier.
