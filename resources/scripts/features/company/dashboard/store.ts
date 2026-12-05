@@ -3,6 +3,7 @@ import type { PurchasePayables } from '@/scripts/types/domain/purchase'
 import { ref, computed } from 'vue'
 import { dashboardService } from '../../../api/services/dashboard.service'
 import type { DashboardParams, DashboardResponse, ChartData, ReceivablesSummary, ResolvedPeriod } from '../../../api/services/dashboard.service'
+import { defaultMonthRange } from '../../../utils/date-range'
 import type { PeriodValue } from '../../../utils/period'
 import type { Invoice } from '../../../types/domain/invoice'
 import type { Estimate } from '../../../types/domain/estimate'
@@ -102,7 +103,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
 
   // The period picked on the dashboard, kept while the app is open, and the
   // dates the server resolved it to
-  const period = ref<PeriodValue>({ preset: 'this_year' })
+  const period = ref<PeriodValue>({ preset: 'This Month', ...defaultMonthRange() })
   const resolvedPeriod = ref<ResolvedPeriod | null>(null)
 
   // Actions

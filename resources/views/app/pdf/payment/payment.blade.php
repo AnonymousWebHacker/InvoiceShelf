@@ -344,22 +344,25 @@
                         <td class="attribute-value">
                             &nbsp;{{ $payment->paymentMethod ? $payment->paymentMethod->name : '-' }}</td>
                     </tr>
+                    @php($showAppliedAmounts = $payment->allocations->count() > 1 || (int) $payment->allocations->sum('amount') !== (int) $payment->amount)
                     @foreach ($payment->allocations as $allocation)
                         @if ($allocation->invoice && $allocation->invoice->invoice_number)
                             <tr>
                                 <td class="attribute-label">@lang('pdf_invoice_label')</td>
                                 <td class="attribute-value"> &nbsp;{{ $allocation->invoice->invoice_number }}</td>
                             </tr>
-                            <tr>
-                                <td class="attribute-label">@lang('customers.applied')</td>
-                                <td class="attribute-value"> &nbsp;{!! format_money_pdf($allocation->amount, $allocation->invoice->currency) !!}</td>
-                            </tr>
+                            @if ($showAppliedAmounts)
+                                <tr>
+                                    <td class="attribute-label">{{ \App\Support\SpaTranslations::get(app()->getLocale(), 'customers.applied') }}</td>
+                                    <td class="attribute-value"> &nbsp;{!! format_money_pdf($allocation->amount, $allocation->invoice->currency) !!}</td>
+                                </tr>
+                            @endif
                         @endif
                     @endforeach
                     @php($unallocatedAmount = (int) $payment->amount - (int) $payment->allocations->sum('amount'))
                     @if ($unallocatedAmount > 0)
                         <tr>
-                            <td class="attribute-label">@lang('unapplied_credit')</td>
+                            <td class="attribute-label">{{ \App\Support\SpaTranslations::get(app()->getLocale(), 'payments.unapplied_credit') }}</td>
                             <td class="attribute-value"> &nbsp;{!! format_money_pdf($unallocatedAmount, $payment->customer->currency) !!}</td>
                         </tr>
                     @endif

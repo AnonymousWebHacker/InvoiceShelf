@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useUserStore } from '../../../../stores/user.store'
 import { useDashboardStore } from '../store'
 import { ABILITIES } from '@/scripts/config/abilities'
-import { formatPeriodRange, periodParams, yearPresets } from '@/scripts/utils/period'
+import { formatPeriodRange, periodParams, reportPresets, yearPresets } from '@/scripts/utils/period'
 import ReceivablesHero from '../components/ReceivablesHero.vue'
 import PayablesCard from '../components/PayablesCard.vue'
 import DashboardChart from '../components/DashboardChart.vue'
@@ -27,7 +27,10 @@ const userStore = useUserStore()
 const dashboardStore = useDashboardStore()
 const { t } = useI18n()
 
-const presets = computed(() => yearPresets(t))
+const presets = computed(() => [
+  ...reportPresets(t).filter(({ key }) => ['Today', 'This Week', 'This Month', 'Previous Month'].includes(key)),
+  ...yearPresets(t),
+])
 
 // The dates behind the current choice, e.g. what "This year" means for a
 // fiscal year that opens in April
@@ -119,8 +122,8 @@ onMounted(() => {
           </router-link>
         </div>
 
-        <PayablesCard v-if="userStore.hasAbilities('view-bill')" />
         <DashboardChart />
+        <PayablesCard v-if="userStore.hasAbilities('view-bill')" />
         <DashboardTable />
       </template>
     </div>

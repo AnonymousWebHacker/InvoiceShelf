@@ -78,7 +78,6 @@
         font-size: 12px;
         line-height: 18px;
         letter-spacing: 0.05em;
-        text-transform: uppercase;
         color: #55547A;
     }
 

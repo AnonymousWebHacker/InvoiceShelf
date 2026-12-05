@@ -1,4 +1,6 @@
 {
+  "customers": { "applied": "Importe aplicado" },
+  "payments": { "unapplied_credit": "Crédito sin aplicar" },
   "inbox": {
     "title": "Notificaciones",
     "open_panel": "Notificaciones, {count} sin leer",
@@ -85,44 +87,44 @@
         "label": "Presupuesto aceptado",
         "description": "Un cliente acepta un presupuesto en el portal.",
         "title": "Presupuesto {number} aceptado",
-        "body": "{customer} aceptó el presupuesto {number}. Puedes convertirlo en factura."
+        "body": "{customer} lo aceptó. Puedes convertirlo en factura."
       },
       "estimate_rejected": {
         "label": "Presupuesto rechazado",
         "description": "Un cliente rechaza un presupuesto en el portal.",
         "title": "Presupuesto {number} rechazado",
-        "body": "{customer} rechazó el presupuesto {number}."
+        "body": "{customer} rechazó el presupuesto."
       },
       "payment_received": {
         "label": "Pago recibido",
         "description": "Se recibe un pago en línea o un miembro registra un abono.",
         "title": "Pago {number} recibido",
-        "body_online": "{customer} pagó {amount} en línea (pago {number}).",
-        "body_recorded": "{member} registró un pago de {amount} de {customer} (pago {number})."
+        "body_online": "{customer} pagó {amount} en línea.",
+        "body_recorded": "{member} registró un pago de {amount} de {customer}."
       },
       "invoice_paid": {
         "label": "Factura pagada",
         "description": "La factura queda sin saldo pendiente.",
         "title": "Factura {number} pagada",
-        "body": "La factura {number} de {customer} se pagó por completo ({amount})."
+        "body": "Se liquidó el saldo de {customer} por {amount}."
       },
       "invoice_overdue": {
         "label": "Factura vencida",
         "description": "Una factura queda pendiente tras el vencimiento.",
         "title": "Factura {number} vencida",
-        "body": "La factura {number} de {customer} venció el {date}. Quedan {amount} pendientes."
+        "body": "El saldo de {customer} venció el {date}. Quedan {amount} pendientes."
       },
       "bill_due_soon": {
         "label": "Compra próxima a vencer",
         "description": "Una deuda con un proveedor vence en los próximos tres días.",
         "title": "El documento {number} vence pronto",
-        "body": "El documento {number} de {supplier} vence el {date}. Quedan {amount} pendientes."
+        "body": "El saldo con {supplier} vence el {date}. Quedan {amount} pendientes."
       },
       "bill_overdue": {
         "label": "Compra vencida",
         "description": "Un documento de proveedor vence con saldo pendiente.",
         "title": "Documento {number} vencido",
-        "body": "El documento {number} de {supplier} venció el {date}. Quedan {amount} pendientes."
+        "body": "El saldo con {supplier} venció el {date}. Quedan {amount} pendientes."
       },
       "invitation_accepted": {
         "label": "Invitación aceptada",

@@ -58,6 +58,11 @@ includes sample data and resets automatically.
 - Issue EN 16931 e-invoices: ZUGFeRD / Factur-X PDFs with the e-invoice XML
   embedded (3.x, with the official E-Invoicing module).
 
+The company dashboard opens on the current calendar month. Its period selector
+also offers today, this week, previous month, fiscal years, and custom dates.
+The selected period drives collected payments and net cash flow. The receivable
+and payable cards show current balances independently of the period.
+
 Self-hosted installations of the Payment Gateway Manager module can update it
 from **Administration → Modules → Payment Gateway Manager**. When its GitHub
 repository publishes a newer stable release with the `PaymentGatewayManager.zip`
