@@ -2,5 +2,5 @@
 
 return [
     'attachment' => 'Adjuntamos tu factura en PDF.',
-    'pay' => 'Usa el botón de abajo para abrir la página de pago.',
+    'yape_simulation' => 'El pago con Yape está en modo de simulación.',
 ];

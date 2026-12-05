@@ -2,5 +2,5 @@
 
 return [
     'attachment' => 'Your invoice is attached as a PDF.',
-    'pay' => 'Use the button below to open the payment page.',
+    'yape_simulation' => 'Yape checkout is in simulation mode.',
 ];

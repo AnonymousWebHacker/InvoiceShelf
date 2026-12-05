@@ -34,7 +34,9 @@
         @endif
 
         @if(!empty($data['payment_link']))
-            <p style="margin: 8px 0 0;">@lang('invoice_mail.pay')</p>
+            @if(!empty($data['payment_label']))
+                <p style="margin: 8px 0 0;">@lang('invoice_mail.yape_simulation')</p>
+            @endif
             @component('mail::button', [
                 'url' => $data['payment_link'],
                 'color' => 'primary',
@@ -42,9 +44,11 @@
             ])
                 {{ $data['payment_label'] ?? __('mail_pay_online') }}
             @endcomponent
-            <p style="margin: 0; text-align: center;">
-                <a href="{{ $data['url'] }}">@lang('mail_view_invoice')</a>
-            </p>
+            @if(empty($data['payment_label']) || empty($data['has_attachment']))
+                <p style="margin: 0; text-align: center;">
+                    <a href="{{ $data['url'] }}">@lang('mail_view_invoice')</a>
+                </p>
+            @endif
         @else
             @component('mail::button', ['url' => $data['url'], 'color' => 'primary'])
                 @lang('mail_view_invoice')
