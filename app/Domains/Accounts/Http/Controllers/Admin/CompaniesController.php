@@ -8,10 +8,14 @@ use App\Domains\Accounts\Http\Requests\AdminCompanyUpdateRequest;
 use App\Domains\Accounts\Http\Requests\CompaniesRequest;
 use App\Domains\Accounts\Http\Resources\CompanyResource;
 use App\Domains\Accounts\Models\Company;
+use App\Domains\Accounts\Models\CompanySetting;
 use App\Domains\Accounts\Models\RolePreset;
+use App\Domains\Accounts\Models\User;
 use App\Platform\Http\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Silber\Bouncer\Database\Role;
 
 class CompaniesController extends Controller
@@ -45,6 +49,45 @@ class CompaniesController extends Controller
         return new CompanyResource($company);
     }
 
+    public function create(AdminCompanyUpdateRequest $request): CompanyResource
+    {
+        $company = DB::transaction(function () use ($request): Company {
+            $owner = User::query()->findOrFail($request->validated('owner_id'));
+            $company = $this->companyService->createFor(
+                $owner,
+                $request->safe()->only(['name', 'vat_id', 'tax_id']),
+                (int) $request->validated('currency'),
+            );
+
+            $this->companyAddressWriter->upsert($company, $request->validated('address'));
+            $this->saveCatalogType($request, $company);
+
+            return $company;
+        });
+
+        return new CompanyResource($company->load(['owner', 'address']));
+    }
+
+    public function deleteCompany(Request $request, Company $company): JsonResponse
+    {
+        abort_unless($request->user()->isSuperAdmin(), 403);
+
+        if ($company->name !== $request->input('name')) {
+            throw ValidationException::withMessages(['name' => __('validation.company_name_not_same')]);
+        }
+
+        DB::transaction(fn () => $this->companyService->delete($company));
+
+        return response()->json(['success' => true]);
+    }
+
+    private function saveCatalogType(Request $request, Company $company): void
+    {
+        if ($request->has('catalog_type')) {
+            CompanySetting::setSettings(['catalog_type' => $request->validated('catalog_type')], $company->id);
+        }
+    }
+
     public function update(AdminCompanyUpdateRequest $request, Company $company)
     {
         $company->update([
@@ -58,6 +101,7 @@ class CompaniesController extends Controller
             $this->companyAddressWriter->upsert($company, $request->validated('address'));
         }
 
+        $this->saveCatalogType($request, $company);
         $company->load(['owner', 'address']);
 
         return new CompanyResource($company);
@@ -72,6 +116,8 @@ class CompaniesController extends Controller
             $request->getCompanyPayload(),
             (int) $request->validated('currency'),
         );
+
+        $this->saveCatalogType($request, $company);
 
         if ($request->address) {
             $this->companyAddressWriter->upsert($company, $request->validated('address'));

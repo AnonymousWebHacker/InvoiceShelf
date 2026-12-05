@@ -1,4 +1,14 @@
 {
+  "auth_shell": {
+    "welcome": "Welcome back",
+    "welcome_description": "Sign in to continue to your account",
+    "forgot_password": "Forgot your password?",
+    "forgot_description": "Enter your email and we will send you a reset link",
+    "reset_password": "Set a new password",
+    "reset_description": "Choose a strong password to secure your account",
+    "create_account": "Create your account",
+    "create_description": "Complete your registration to get started"
+  },
   "navigation": {
     "dashboard": "Dashboard",
     "customers": "Customers",
@@ -1444,6 +1454,14 @@
       "pdfa_off": "Off"
     },
     "company_info": {
+      "catalog_type": "Catalog type",
+      "catalog_products": "Products",
+      "catalog_services": "Services",
+      "yape_qr": "Yape QR",
+      "yape_qr_format": "PNG or JPG, up to 44 KB and 2048 pixels per side.",
+      "remove_yape_qr": "Remove Yape QR",
+      "company_save_error": "The company could not be saved.",
+      "company_delete_error": "The company could not be deleted.",
       "company_info": "Company info",
       "company_name": "Company Name",
       "tax_id": "Tax Identification Number",

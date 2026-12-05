@@ -22,15 +22,22 @@ const companyLogoName = ref<string | null>(null)
 
 const newCompanyForm = reactive<{
   name: string
+  catalog_type: 'products' | 'services'
   currency: string | number
   address: { country_id: number | null }
 }>({
   name: '',
+  catalog_type: 'products',
   currency: '',
   address: {
     country_id: null,
   },
 })
+
+const catalogOptions = computed(() => [
+  { value: 'products', label: t('settings.company_info.catalog_products') },
+  { value: 'services', label: t('settings.company_info.catalog_services') },
+])
 
 const modalActive = computed<boolean>(
   () => modalStore.active && modalStore.componentName === 'CompanyModal',
@@ -118,6 +125,7 @@ async function submitCompanyData(): Promise<void> {
 
 function resetNewCompanyForm(): void {
   newCompanyForm.name = ''
+  newCompanyForm.catalog_type = 'products'
   newCompanyForm.currency = ''
   newCompanyForm.address.country_id = null
   v$.value.$reset()
@@ -195,6 +203,10 @@ function closeCompanyModal(): void {
               searchable
               track-by="name"
             />
+          </BaseInputGroup>
+
+          <BaseInputGroup :label="$t('settings.company_info.catalog_type')">
+            <BaseMultiselect v-model="newCompanyForm.catalog_type" :options="catalogOptions" :can-clear="false" :can-deselect="false" />
           </BaseInputGroup>
 
           <BaseInputGroup

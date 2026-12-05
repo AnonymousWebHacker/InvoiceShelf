@@ -116,7 +116,7 @@ export default class InvoiceShelf {
     // If the install wizard's Language step set a locale before the DB
     // existed, honor it now so the rest of the wizard renders in the right
     // language. Falls through to 'en' silently on any failure.
-    const installLanguage = this.readInstallLanguage()
+    const installLanguage = this.readInstallLanguage() || navigator.language.split('-')[0]
     if (installLanguage && installLanguage !== 'en') {
       try {
         await setI18nLanguage(this.i18n, installLanguage)

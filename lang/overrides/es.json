@@ -1,4 +1,52 @@
 {
+  "administration": {
+    "settings": { "title": "Ajustes globales" },
+    "users": { "title": "Usuarios", "new_user": "Nuevo usuario", "edit_user": "Editar usuario", "company": "Empresa", "role": "Rol", "add_company": "Añadir empresa", "no_users": "No se encontraron usuarios", "list_description": "Consulta los usuarios de la instancia." },
+    "companies": {
+      "title": "Empresas",
+      "company_name": "Nombre de la empresa",
+      "owner": "Propietario",
+      "edit_company": "Editar empresa",
+      "address": "Dirección",
+      "no_companies": "Sin empresas",
+      "list_description": "Las empresas de la instancia aparecen aquí."
+    }
+  },
+  "navigation": {
+    "members": "Miembros",
+    "documents": "Documentos",
+    "admin": "Administración",
+    "administration": "Administración",
+    "companies": "Empresas",
+    "all_users": "Usuarios",
+    "more": "Más",
+    "menu": "Menú",
+    "account_settings": "Ajustes de cuenta",
+    "account_menu": "Menú de {name}",
+    "source_code": "Código fuente"
+  },
+  "auth_shell": {
+    "welcome": "Te damos la bienvenida",
+    "welcome_description": "Inicia sesión para acceder a tu cuenta",
+    "forgot_password": "¿Olvidaste tu contraseña?",
+    "forgot_description": "Ingresa tu correo y te enviaremos un enlace para restablecerla",
+    "reset_password": "Elige una contraseña nueva",
+    "reset_description": "Usa una contraseña segura para proteger tu cuenta",
+    "create_account": "Crea tu cuenta",
+    "create_description": "Completa el registro para empezar"
+  },
+  "settings": {
+    "company_info": {
+      "catalog_type": "Tipo de catálogo",
+      "catalog_products": "Productos",
+      "catalog_services": "Servicios",
+      "yape_qr": "QR de Yape",
+      "yape_qr_format": "PNG o JPG, hasta 44 KB y 2048 píxeles por lado.",
+      "remove_yape_qr": "Quitar QR de Yape",
+      "company_save_error": "No se pudo guardar la empresa.",
+      "company_delete_error": "No se pudo eliminar la empresa."
+    }
+  },
   "customers": { "applied": "Importe aplicado" },
   "payments": { "unapplied_credit": "Crédito sin aplicar" },
   "inbox": {
@@ -166,6 +214,8 @@
     }
   },
   "purchases": {
+    "title": "Compras",
+    "sales": "Ventas",
     "payables_as_of": "Cuentas por pagar al {date}",
     "payables_today": "Cuentas por pagar",
     "payables_help": "Saldos actuales, independientemente del período seleccionado. Los anticipos y créditos se muestran por separado hasta que se apliquen.",

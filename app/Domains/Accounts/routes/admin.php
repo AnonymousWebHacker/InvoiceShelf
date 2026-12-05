@@ -6,6 +6,8 @@ use App\Domains\Accounts\Http\Controllers\Admin\RolePresetsController;
 use App\Domains\Accounts\Http\Controllers\Admin\UsersController;
 use Illuminate\Support\Facades\Route;
 
+Route::post('companies', [CompaniesController::class, 'create']);
+Route::delete('companies/{company}', [CompaniesController::class, 'deleteCompany']);
 Route::get('companies', [CompaniesController::class, 'index']);
 Route::get('companies/{company}', [CompaniesController::class, 'show']);
 Route::get('companies/{company}/roles', [CompaniesController::class, 'roles']);

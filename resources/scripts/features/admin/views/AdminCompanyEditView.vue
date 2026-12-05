@@ -1,6 +1,6 @@
 <template>
   <BasePage v-if="!isLoading">
-    <BasePageHeader :title="$t('administration.companies.edit_company')">
+    <BasePageHeader :title="pageTitle">
       <BaseBreadcrumb>
         <BaseBreadcrumbItem :title="$t('general.home')" to="dashboard" />
         <BaseBreadcrumbItem
@@ -8,7 +8,7 @@
           to="/admin/administration/companies"
         />
         <BaseBreadcrumbItem
-          :title="$t('administration.companies.edit_company')"
+          :title="pageTitle"
           to="#"
           active
         />
@@ -54,6 +54,23 @@
             />
           </BaseInputGroup>
 
+          <BaseInputGroup :label="$t('settings.company_info.catalog_type')">
+            <BaseMultiselect
+              v-model="formData.catalog_type"
+              :options="catalogOptions"
+              :can-clear="false"
+              :can-deselect="false"
+            />
+          </BaseInputGroup>
+          <BaseInputGroup v-if="creating" :label="$t('settings.currencies.select_currency')" required>
+            <BaseMultiselect
+              v-model="formData.currency"
+              :options="globalStore.currencies"
+              label="name"
+              value-prop="id"
+              searchable
+            />
+          </BaseInputGroup>
           <BaseInputGroup :label="$t('settings.company_info.tax_id')">
             <BaseInput v-model="formData.tax_id" type="text" />
           </BaseInputGroup>
@@ -124,6 +141,7 @@
         </BaseButton>
       </BaseCard>
     </form>
+    <p v-if="saveError" role="alert" class="mt-4 text-danger">{{ saveError }}</p>
   </BasePage>
 
   <BaseGlobalLoader v-else />
@@ -148,6 +166,8 @@ interface OwnerOption {
 
 interface CompanyFormData {
   name: string
+  catalog_type: 'products' | 'services'
+  currency: number | null
   owner_id: OwnerOption | null
   vat_id: string
   tax_id: string
@@ -167,12 +187,22 @@ const router = useRouter()
 const globalStore = useGlobalStore()
 const adminStore = useAdminStore()
 const { t } = useI18n()
+const creating = computed(() => !route.params.id)
+const pageTitle = computed(() => t(creating.value ? 'company_switcher.new_company' : 'administration.companies.edit_company'))
+const saveError = ref('')
+const catalogOptions = computed(() => [
+  { value: 'products', label: t('settings.company_info.catalog_products') },
+  { value: 'services', label: t('settings.company_info.catalog_services') },
+])
+
 
 const isLoading = ref<boolean>(true)
 const isSaving = ref<boolean>(false)
 
 const formData = reactive<CompanyFormData>({
   name: '',
+  catalog_type: 'products',
+  currency: null,
   owner_id: null,
   vat_id: '',
   tax_id: '',
@@ -203,10 +233,16 @@ const v$ = useVuelidate(
 
 onMounted(async () => {
   await globalStore.fetchCountries()
+  if (creating.value) {
+    await globalStore.fetchCurrencies()
+    isLoading.value = false
+    return
+  }
   const response = await adminStore.fetchCompany(route.params.id as string)
   const company = response.data
 
   formData.name = company.name
+  formData.catalog_type = company.catalog_type ?? 'products'
   formData.vat_id = company.vat_id ?? ''
   formData.tax_id = company.tax_id ?? ''
 
@@ -259,16 +295,29 @@ async function submitForm(): Promise<void> {
 
   isSaving.value = true
 
-  await adminStore.updateCompany(route.params.id as string, {
+  saveError.value = ''
+  const payload = {
     name: formData.name,
     owner_id: formData.owner_id?.id ?? 0,
     vat_id: formData.vat_id,
     tax_id: formData.tax_id,
     address: formData.address,
-  })
+    catalog_type: formData.catalog_type,
+  }
 
-  isSaving.value = false
-
-  router.push({ name: 'admin.companies.index' })
+  try {
+    if (creating.value) {
+      await client.post(API.SUPER_ADMIN_COMPANIES, { ...payload, currency: formData.currency })
+      await globalStore.bootstrap()
+    } else {
+      await adminStore.updateCompany(route.params.id as string, payload)
+    }
+    await router.push({ name: 'admin.companies.index' })
+  } catch (error) {
+    const errors = (error as { response?: { data?: { errors?: Record<string, string[]> } } }).response?.data?.errors
+    saveError.value = Object.values(errors ?? {}).flat().join(' ') || t('settings.company_info.company_save_error')
+  } finally {
+    isSaving.value = false
+  }
 }
 </script>

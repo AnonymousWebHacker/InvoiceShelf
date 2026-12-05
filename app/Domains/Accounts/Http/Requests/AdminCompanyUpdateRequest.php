@@ -14,7 +14,16 @@ class AdminCompanyUpdateRequest extends FormRequest
 
     public function rules(): array
     {
+        $creating = $this->isMethod('post');
+
         return [
+            ...($creating ? [
+                'currency' => ['required', 'exists:currencies,id'],
+                'address.country_id' => ['required', 'exists:countries,id'],
+            ] : [
+                'address.country_id' => ['nullable', 'exists:countries,id'],
+            ]),
+            'catalog_type' => ['sometimes', Rule::in(['products', 'services'])],
             'name' => [
                 'required',
                 'string',
@@ -37,7 +46,6 @@ class AdminCompanyUpdateRequest extends FormRequest
             'address.address_street_2' => ['nullable', 'string'],
             'address.city' => ['nullable', 'string'],
             'address.state' => ['nullable', 'string'],
-            'address.country_id' => ['nullable', 'exists:countries,id'],
             'address.zip' => ['nullable', 'string'],
             'address.phone' => ['nullable', 'string'],
         ];

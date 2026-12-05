@@ -5,6 +5,8 @@ import type { ApiResponse } from '@/scripts/types/api'
 import type { CompanyMailConfig, MailConfig, TestMailPayload } from '@/scripts/types/mail-config'
 
 export interface UpdateCompanyPayload {
+  catalog_type?: 'products' | 'services'
+  yape_qr?: string | null
   name: string
   vat_id?: string | null
   tax_id?: string | null
@@ -27,6 +29,7 @@ export interface CompanySettingsPayload {
 }
 
 export interface CreateCompanyPayload {
+  catalog_type?: 'products' | 'services'
   name: string
   currency?: number
   address?: Record<string, unknown>

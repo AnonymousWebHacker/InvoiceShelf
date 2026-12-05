@@ -11,6 +11,7 @@ import { useCompanyStore } from '../../../../stores/company.store'
 import { useModalStore } from '../../../../stores/modal.store'
 
 interface CompanyFormData {
+  catalog_type: 'products' | 'services'
   name: string | null
   logo: string | null
   tax_id: string | null
@@ -37,8 +38,16 @@ const modalStore = useModalStore()
 const { t } = useI18n()
 
 const isSaving = ref<boolean>(false)
+const yapeQr = ref<string | null>()
+const qrError = ref('')
+const catalogOptions = computed(() => [
+  { value: 'products', label: t('settings.company_info.catalog_products') },
+  { value: 'services', label: t('settings.company_info.catalog_services') },
+])
+
 
 const companyForm = reactive<CompanyFormData>({
+  catalog_type: companyStore.selectedCompany?.catalog_type ?? 'products',
   name: companyStore.selectedCompany?.name ?? null,
   logo: companyStore.selectedCompany?.logo ?? null,
   tax_id: companyStore.selectedCompany?.tax_id ?? null,
@@ -115,42 +124,64 @@ function onFileInputRemove(): void {
   isCompanyLogoRemoved.value = true
 }
 
+function selectYapeQr(event: Event): void {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+
+  if (!['image/png', 'image/jpeg'].includes(file.type) || file.size > 44000) {
+    qrError.value = t('settings.company_info.yape_qr_format')
+    input.value = ''
+    return
+  }
+
+  qrError.value = ''
+  const reader = new FileReader()
+  reader.onload = () => { yapeQr.value = String(reader.result) }
+  reader.readAsDataURL(file)
+}
+
 async function updateCompanyData(): Promise<void> {
   v$.value.$touch()
   if (v$.value.$invalid) return
 
   isSaving.value = true
 
-  const res = await companyStore.updateCompany({
-    name: companyForm.name ?? '',
-    tax_id: companyForm.tax_id,
-    vat_id: companyForm.vat_id,
-    address: companyForm.address,
-    customFields: customFieldHolder.company.customFields,
-  })
+  try {
+    const res = await companyStore.updateCompany({
+      catalog_type: companyForm.catalog_type,
+      ...(yapeQr.value !== undefined ? { yape_qr: yapeQr.value } : {}),
+      name: companyForm.name ?? '',
+      tax_id: companyForm.tax_id,
+      vat_id: companyForm.vat_id,
+      address: companyForm.address,
+      customFields: customFieldHolder.company.customFields,
+    })
 
-  if (res.data) {
-    if (logoFileBlob.value || isCompanyLogoRemoved.value) {
-      const logoData = new FormData()
+    if (res.data) {
+      yapeQr.value = undefined
+      if (logoFileBlob.value || isCompanyLogoRemoved.value) {
+        const logoData = new FormData()
 
-      if (logoFileBlob.value) {
-        logoData.append(
-          'company_logo',
-          JSON.stringify({
-            name: logoFileName.value,
-            data: logoFileBlob.value,
-          })
-        )
+        if (logoFileBlob.value) {
+          logoData.append(
+            'company_logo',
+            JSON.stringify({
+              name: logoFileName.value,
+              data: logoFileBlob.value,
+            })
+          )
+        }
+        logoData.append('is_company_logo_removed', String(isCompanyLogoRemoved.value))
+
+        await companyStore.updateCompanyLogo(logoData)
+        logoFileBlob.value = null
+        isCompanyLogoRemoved.value = false
       }
-      logoData.append('is_company_logo_removed', String(isCompanyLogoRemoved.value))
-
-      await companyStore.updateCompanyLogo(logoData)
-      logoFileBlob.value = null
-      isCompanyLogoRemoved.value = false
     }
+  } finally {
+    isSaving.value = false
   }
-
-  isSaving.value = false
 }
 </script>
 
@@ -184,6 +215,30 @@ async function updateCompanyData(): Promise<void> {
           />
         </BaseInputGroup>
 
+        <BaseInputGroup :label="$t('settings.company_info.catalog_type')">
+            <BaseMultiselect
+              v-model="companyForm.catalog_type"
+              :options="catalogOptions"
+              :can-clear="false"
+              :can-deselect="false"
+            />
+          </BaseInputGroup>
+        <BaseInputGroup
+          :label="$t('settings.company_info.yape_qr')"
+          :error="qrError"
+        >
+          <input id="company-yape-qr" type="file" accept="image/png,image/jpeg" :aria-label="$t('settings.company_info.yape_qr')" @change="selectYapeQr" />
+          <p class="mt-1 text-sm text-muted">{{ $t('settings.company_info.yape_qr_format') }}</p>
+          <BaseButton
+            v-if="yapeQr || (yapeQr === undefined && companyStore.selectedCompany?.has_yape_qr)"
+            type="button"
+            variant="primary-outline"
+            size="sm"
+            @click="yapeQr = null; qrError = ''"
+          >
+            {{ $t('settings.company_info.remove_yape_qr') }}
+          </BaseButton>
+        </BaseInputGroup>
         <BaseInputGroup :label="$t('settings.company_info.phone')">
           <BaseInput v-model="companyForm.address.phone" />
         </BaseInputGroup>

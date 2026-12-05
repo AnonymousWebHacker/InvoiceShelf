@@ -57,7 +57,13 @@ export const useGlobalStore = defineStore('global', () => {
   // inside a group, so a module entry with a low priority cannot lift its whole
   // group above the core ones.
   const menuGroups = computed<MenuItem[][]>(() => {
-    const groups = groupBy(mainMenu.value, 'group')
+    const catalogTitle = useCompanyStore().selectedCompany?.catalog_type === 'services'
+      ? 'settings.company_info.catalog_services'
+      : 'settings.company_info.catalog_products'
+    const menu = mainMenu.value.map((item) => item.title === 'navigation.items'
+      ? { ...item, title: catalogTitle }
+      : item)
+    const groups = groupBy(menu, 'group')
     return Object.values(groups).map((items) =>
       [...items].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100))
     )
@@ -124,7 +130,7 @@ export const useGlobalStore = defineStore('global', () => {
       const uiLanguage =
         (userLang && userLang !== 'default' ? userLang : '') ||
         (response.current_company_settings as Record<string, string>)?.language ||
-        'en'
+        navigator.language.split('-')[0] || 'en'
       await window.loadLanguage?.(uiLanguage)
 
       emitBootstrapCompleted({

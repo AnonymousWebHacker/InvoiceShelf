@@ -11,7 +11,10 @@
       </BaseBreadcrumb>
 
       <template #actions>
-        <div class="flex items-center justify-end space-x-5">
+        <div class="flex flex-wrap items-center justify-end gap-3">
+          <BaseButton @click="$router.push({ name: 'admin.companies.create' })">
+            {{ $t('company_switcher.add_new_company') }}
+          </BaseButton>
           <BaseButton
             variant="primary-outline"
             :aria-expanded="showFilters"
@@ -84,12 +87,27 @@
         <template #cell-actions="{ row }">
           <AdminCompanyDropdown
             :row="row.data"
-            :table="tableRef"
-            :load-data="refreshTable"
+            @delete="companyToDelete = row.data; confirmationName = ''; deleteError = ''"
           />
         </template>
       </BaseTable>
     </div>
+    <BaseModal :show="Boolean(companyToDelete)" @close="closeDelete">
+      <form class="space-y-4 p-6" @submit.prevent="deleteCompany">
+        <h2 class="text-lg font-semibold text-heading">{{ $t('settings.company_info.are_you_absolutely_sure') }}</h2>
+        <p class="text-sm text-body">{{ $t('settings.company_info.delete_company_modal_desc', { company: companyToDelete?.name }) }}</p>
+        <BaseInputGroup :label="$t('settings.company_info.delete_company_modal_label', { company: companyToDelete?.name })">
+          <BaseInput v-model="confirmationName" autocomplete="off" />
+        </BaseInputGroup>
+        <p v-if="deleteError" role="alert" class="text-sm text-danger">{{ deleteError }}</p>
+        <div class="flex justify-end gap-3">
+          <BaseButton type="button" variant="primary-outline" @click="closeDelete">{{ $t('general.cancel') }}</BaseButton>
+          <BaseButton type="submit" variant="danger" :loading="deleting" :disabled="deleting || confirmationName !== companyToDelete?.name">
+            {{ $t('general.delete') }}
+          </BaseButton>
+        </div>
+      </form>
+    </BaseModal>
   </BasePage>
 </template>
 
@@ -98,6 +116,9 @@ import type { ColumnDef } from '@/scripts/components/table/DataTable.vue'
 import { computed, ref, reactive, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAdminStore } from '../stores/admin.store'
+import { client } from '@/scripts/api/client'
+import { API } from '@/scripts/api/endpoints'
+import { useGlobalStore } from '@/scripts/stores/global.store'
 import AdminCompanyDropdown from '../components/AdminCompanyDropdown.vue'
 import type { Company } from '../../../types/domain/company'
 
@@ -121,6 +142,34 @@ interface TableResult {
 
 const adminStore = useAdminStore()
 const { t } = useI18n()
+
+const globalStore = useGlobalStore()
+const companyToDelete = ref<Company | null>(null)
+const confirmationName = ref('')
+const deleteError = ref('')
+const deleting = ref(false)
+
+function closeDelete(): void {
+  if (!deleting.value) companyToDelete.value = null
+}
+
+async function deleteCompany(): Promise<void> {
+  const company = companyToDelete.value
+  if (!company || company.name !== confirmationName.value || deleting.value) return
+
+  deleting.value = true
+  deleteError.value = ''
+  try {
+    await client.delete(`${API.SUPER_ADMIN_COMPANIES}/${company.id}`, { data: { name: confirmationName.value } })
+    companyToDelete.value = null
+    refreshTable()
+    await globalStore.bootstrap()
+  } catch {
+    deleteError.value = t('settings.company_info.company_delete_error')
+  } finally {
+    deleting.value = false
+  }
+}
 
 const showFilters = ref<boolean>(false)
 const isFetchingInitialData = ref<boolean>(true)

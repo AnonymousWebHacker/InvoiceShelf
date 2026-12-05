@@ -51,6 +51,12 @@ export const adminRoutes: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'companies/create',
+        name: 'admin.companies.create',
+        component: AdminCompanyEditView,
+        meta: { isSuperAdmin: true },
+      },
+      {
         path: 'companies/:id/edit',
         name: 'admin.companies.edit',
         component: AdminCompanyEditView,

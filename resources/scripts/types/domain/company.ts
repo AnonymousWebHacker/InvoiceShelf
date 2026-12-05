@@ -4,6 +4,8 @@ import type { Role } from './role'
 import type { User } from './user'
 
 export interface Company {
+  catalog_type?: 'products' | 'services'
+  has_yape_qr?: boolean
   id: number
   name: string
   vat_id: string | null

@@ -46,6 +46,20 @@ class CompanyRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'yape_qr' => ['bail', 'sometimes', 'nullable', 'string', 'max:60000', static function ($attribute, $value, $fail): void {
+                if (! preg_match('~\Adata:image/(png|jpeg);base64,([A-Za-z0-9+/]+={0,2})\z~', $value, $parts)) {
+                    $fail(__('validation.image', ['attribute' => $attribute]));
+
+                    return;
+                }
+
+                $image = base64_decode($parts[2], true);
+                $info = $image === false ? false : @getimagesizefromstring($image);
+                if (! $info || $info['mime'] !== 'image/'.$parts[1] || max($info[0], $info[1]) > 2048) {
+                    $fail(__('validation.image', ['attribute' => $attribute]));
+                }
+            }],
+            'catalog_type' => ['sometimes', Rule::in(['products', 'services'])],
             'name' => [
                 'required',
                 $this->unclaimedName(),

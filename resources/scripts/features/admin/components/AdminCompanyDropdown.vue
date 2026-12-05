@@ -13,6 +13,10 @@
       />
       {{ $t('general.edit') }}
     </BaseDropdownItem>
+    <BaseDropdownItem @click="emit('delete')">
+      <BaseIcon name="TrashIcon" class="w-5 h-5 me-3 text-subtle" />
+      {{ $t('general.delete') }}
+    </BaseDropdownItem>
   </BaseDropdown>
 </template>
 
@@ -21,9 +25,8 @@ import type { Company } from '../../../types/domain/company'
 
 interface Props {
   row: Company
-  table: { refresh: () => void } | null
-  loadData: (() => void) | null
 }
 
 defineProps<Props>()
+const emit = defineEmits<{ delete: [] }>()
 </script>

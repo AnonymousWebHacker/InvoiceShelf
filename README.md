@@ -63,6 +63,12 @@ also offers today, this week, previous month, fiscal years, and custom dates.
 The selected period drives collected payments and net cash flow. The receivable
 and payable cards show current balances independently of the period.
 
+Platform administrators can create and delete companies in **Administration →
+Companies**. Deletion requires entering the company's exact name. Company owners
+can set the catalog to Products or Services and upload a separate Yape QR
+under **Settings → Company Info**. Payment Gateway Manager 1.1.4 or later uses
+the QR of the company that issued the invoice. The checkout remains a simulation.
+
 Self-hosted installations of the Payment Gateway Manager module can update it
 from **Administration → Modules → Payment Gateway Manager**. When its GitHub
 repository publishes a newer stable release with the `PaymentGatewayManager.zip`

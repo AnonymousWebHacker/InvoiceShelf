@@ -8,6 +8,7 @@ use App\Domains\Accounts\Http\Requests\CompanyLogoRequest;
 use App\Domains\Accounts\Http\Requests\CompanyRequest;
 use App\Domains\Accounts\Http\Resources\CompanyResource;
 use App\Domains\Accounts\Models\Company;
+use App\Domains\Accounts\Models\CompanySetting;
 use App\Domains\Metadata\Contracts\CustomFieldValueWriter;
 use App\Platform\Http\Controller;
 use Illuminate\Http\Request;
@@ -53,6 +54,13 @@ class CompanyController extends Controller
         if ($customFields = $request->input('customFields')) {
             $this->customFieldValueWriter->update($company, $customFields, $request->header('company'));
         }
+
+        CompanySetting::setSettings(
+            $request->safe()->only(['catalog_type']) + ($request->has('yape_qr')
+                ? ['module.payment-gateway-manager.yape_qr' => $request->validated('yape_qr') ?? '']
+                : []),
+            $company->id,
+        );
 
         return new CompanyResource($company->refresh());
     }

@@ -46,6 +46,9 @@ const dialogStore = useDialogStore()
 const userStore = useUserStore()
 
 const { t } = useI18n()
+const catalogLabel = computed(() => t(companyStore.selectedCompany?.catalog_type === 'services'
+  ? 'settings.company_info.catalog_services'
+  : 'settings.company_info.catalog_products'))
 const showFilters = ref<boolean>(false)
 const isFetchingInitialData = ref<boolean>(true)
 
@@ -221,10 +224,10 @@ function removeMultipleItems(): void {
 
 <template>
   <BasePage>
-    <BasePageHeader :help="$t('page_help.items')" :title="$t('items.title')">
+    <BasePageHeader :help="$t('page_help.items')" :title="catalogLabel">
       <BaseBreadcrumb>
         <BaseBreadcrumbItem :title="$t('general.home')" to="dashboard" />
-        <BaseBreadcrumbItem :title="$t('items.item', 2)" to="#" active />
+        <BaseBreadcrumbItem :title="catalogLabel" to="#" active />
       </BaseBreadcrumb>
 
       <template #actions>

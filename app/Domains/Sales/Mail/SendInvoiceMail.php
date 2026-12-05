@@ -11,6 +11,7 @@ use App\Support\PublicToken;
 use App\Support\Urls\CustomerUrl;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Headers;
 use Illuminate\Queue\SerializesModels;
 
 /**
@@ -42,6 +43,13 @@ class SendInvoiceMail extends Mailable
     ) {
         $this->data = $data;
         $this->locale(CompanySetting::getSetting('language', $data['company']->id) ?: 'en');
+    }
+
+    public function headers(): Headers
+    {
+        return new Headers(text: [
+            'Content-Language' => str_replace('_', '-', $this->locale ?: 'en'),
+        ]);
     }
 
     /**

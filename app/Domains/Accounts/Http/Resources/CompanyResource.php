@@ -2,6 +2,7 @@
 
 namespace App\Domains\Accounts\Http\Resources;
 
+use App\Domains\Accounts\Models\CompanySetting;
 use App\Domains\Contacts\Http\Resources\AddressResource;
 use App\Domains\Metadata\Http\Resources\CustomFieldValueResource;
 use Illuminate\Http\Request;
@@ -26,9 +27,13 @@ class CompanyResource extends JsonResource
     {
         $company = $this->resource;
 
+        $profile = CompanySetting::getSettings(['catalog_type', 'module.payment-gateway-manager.yape_qr'], $company->id);
+
         return [
             'id' => $company->id,
             'name' => $company->name,
+            'catalog_type' => $profile->get('catalog_type') ?: 'products',
+            'has_yape_qr' => filled($profile->get('module.payment-gateway-manager.yape_qr')),
             'vat_id' => $company->vat_id,
             'tax_id' => $company->tax_id,
             'logo' => $company->logo,
