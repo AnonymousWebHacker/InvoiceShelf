@@ -102,6 +102,16 @@ class ModulesController extends Controller
                 ]]
                 : [];
 
+            $updateUrl = $metadata['update_url'] ?? null;
+            if ($includeDetails && is_string($updateUrl)
+                && preg_match('~\Ahttps://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/releases/latest/download/[A-Za-z0-9_.-]+\.zip\z~', $updateUrl)) {
+                $links[] = [
+                    'link' => $updateUrl,
+                    'label' => __('Download update'),
+                    'icon' => 'ArrowDownTrayIcon',
+                ];
+            }
+
             return [$slug => [
                 'id' => $slug,
                 'slug' => $slug,
