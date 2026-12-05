@@ -179,7 +179,7 @@ class InvoicesController extends Controller
         $paymentLabel = is_string($paymentLabel) ? $paymentLabel : null;
 
         $previousLocale = app()->getLocale();
-        app()->setLocale(CompanySetting::getSetting('language', $invoice->company_id) ?: $previousLocale);
+        app()->setLocale(CompanySetting::getSetting('language', $invoice->company_id) ?: 'en');
 
         try {
             $data = $this->invoiceService->sendInvoiceData($invoice, $envelope, $paymentLabel, preview: true);

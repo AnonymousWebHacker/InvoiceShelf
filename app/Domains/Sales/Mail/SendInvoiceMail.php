@@ -2,6 +2,7 @@
 
 namespace App\Domains\Sales\Mail;
 
+use App\Domains\Accounts\Models\CompanySetting;
 use App\Domains\Sales\Models\Invoice;
 use App\Platform\Mail\Application\OutgoingSender;
 use App\Platform\Mail\Models\EmailLog;
@@ -40,6 +41,7 @@ class SendInvoiceMail extends Mailable
         $data
     ) {
         $this->data = $data;
+        $this->locale(CompanySetting::getSetting('language', $data['company']->id) ?: 'en');
     }
 
     /**

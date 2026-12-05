@@ -73,7 +73,8 @@ disabled. Use a mailbox you control. Enable PHP `mbstring` for the web
 process and CLI to render and verify the email. With dompdf, enable PHP `gd`
 as well when printing the payment QR in the PDF. The send and resend preview
 shows the Yape email layout with module version 1.0.11 or later, without
-creating a checkout link.
+creating a checkout link. Invoice emails use the same layout for all customers.
+The Yape button appears only when the invoice and recipient qualify for the pilot.
 
 Optional official modules can add specialised features without making the core
 application heavier.
