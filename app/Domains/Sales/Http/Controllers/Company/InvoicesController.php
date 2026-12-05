@@ -170,7 +170,28 @@ class InvoicesController extends Controller
     {
         $this->authorize('send invoice', $invoice);
 
-        return response()->json($defaults->for($invoice, CompanySetting::getSetting('language', $invoice->company_id) ?: 'en'));
+        $envelope = $defaults->for($invoice, CompanySetting::getSetting('language', $invoice->company_id) ?: 'en');
+        $paymentRecipients = [];
+        $testRecipient = (int) config('invoiceshelf.yape_email_pilot.test_invoice_id') === $invoice->id
+            ? config('invoiceshelf.yape_email_pilot.test_recipient')
+            : null;
+
+        foreach (array_unique(array_filter([$envelope['to'], $testRecipient])) as $recipient) {
+            $label = $this->previewPaymentLabel($invoice, ['to' => $recipient] + $envelope);
+            if ($label !== null) {
+                $paymentRecipients[$recipient] = $label;
+            }
+        }
+
+        return response()->json($envelope + [
+            'document' => [
+                'number' => $invoice->invoice_number,
+                'balance' => html_entity_decode(strip_tags($invoice->formattedDueAmount)),
+                'dueDate' => $invoice->formattedDueDate,
+                'attachPdf' => $invoice->getEmailAttachmentSetting(),
+                'paymentRecipients' => (object) $paymentRecipients,
+            ],
+        ]);
     }
 
     public function sendPreview(SendInvoiceRequest $request, Invoice $invoice)
@@ -181,10 +202,7 @@ class InvoicesController extends Controller
 
         $creditNote = $invoice->isCreditNote();
         $envelope = $request->all();
-        $paymentLabel = $creditNote
-            ? null
-            : Event::until('invoiceshelf.invoice.previewing-payment-email', [$invoice, $envelope]);
-        $paymentLabel = is_string($paymentLabel) ? $paymentLabel : null;
+        $paymentLabel = $this->previewPaymentLabel($invoice, $envelope);
 
         $previousLocale = app()->getLocale();
         app()->setLocale(CompanySetting::getSetting('language', $invoice->company_id) ?: 'en');
@@ -198,6 +216,17 @@ class InvoicesController extends Controller
         } finally {
             app()->setLocale($previousLocale);
         }
+    }
+
+    private function previewPaymentLabel(Invoice $invoice, array $envelope): ?string
+    {
+        if ($invoice->isCreditNote()) {
+            return null;
+        }
+
+        $label = Event::until('invoiceshelf.invoice.previewing-payment-email', [$invoice, $envelope]);
+
+        return is_string($label) ? $label : null;
     }
 
     public function clone(Request $request, Invoice $invoice)

@@ -11,6 +11,24 @@
 
     <form v-if="!isPreview" @submit.prevent>
       <div class="px-4 py-4 sm:p-6">
+        <dl v-if="documentDetails" class="mb-5 grid grid-cols-1 gap-3 rounded-lg border border-line-default p-4 text-sm sm:grid-cols-3">
+          <div>
+            <dt class="text-muted">{{ $t('invoices.invoice_number') }}</dt>
+            <dd class="wrap-anywhere font-medium">{{ documentDetails.number }}</dd>
+          </div>
+          <div>
+            <dt class="text-muted">{{ $t('invoices.amount_due') }}</dt>
+            <dd class="font-medium">{{ documentDetails.balance }}</dd>
+          </div>
+          <div>
+            <dt class="text-muted">{{ $t('invoices.due_date') }}</dt>
+            <dd class="font-medium">{{ documentDetails.dueDate || '—' }}</dd>
+          </div>
+          <div v-if="paymentLabel || documentDetails.attachPdf" class="flex flex-wrap gap-2 sm:col-span-3">
+            <span v-if="paymentLabel" class="rounded-md bg-surface-secondary px-2 py-1">{{ paymentLabel }}</span>
+            <span class="rounded-md bg-surface-secondary px-2 py-1">PDF</span>
+          </div>
+        </dl>
         <BaseInputGrid layout="one-column" class="col-span-7">
           <BaseInputGroup
             :label="$t('general.from')"
@@ -196,7 +214,7 @@ import { useI18n } from 'vue-i18n'
 import { useVuelidate } from '@vuelidate/core'
 import { required, email, helpers } from '@vuelidate/validators'
 import { useModalStore } from '../../../../stores/modal.store'
-import { invoiceService } from '@/scripts/api/services/invoice.service'
+import { invoiceService, type InvoiceMailDefaults } from '@/scripts/api/services/invoice.service'
 import { useNotificationStore } from '../../../../stores/notification.store'
 import { useInvoiceStore } from '../store'
 import { emailPreviewUrl } from '@/scripts/utils/email-preview'
@@ -221,6 +239,15 @@ const { t } = useI18n()
 const isLoading = ref<boolean>(false)
 const templateUrl = ref<string>('')
 const isPreview = ref<boolean>(false)
+const documentDetails = ref<InvoiceMailDefaults['document'] | null>(null)
+const paymentLabel = computed(() => {
+  if (form.cc?.trim() || form.bcc?.trim()) return null
+
+  const recipient = form.to?.trim().toLowerCase()
+  return Object.entries(documentDetails.value?.paymentRecipients ?? {}).find(
+    ([address]) => address.trim().toLowerCase() === recipient,
+  )?.[1] ?? null
+})
 
 const invoiceMailFields = ref<FieldType[]>([
   'customer',
@@ -279,12 +306,15 @@ function cancelPreview(): void {
 
 async function setInitialData(): Promise<void> {
   const id = Number(modalStore.id)
+  documentDetails.value = null
   Object.assign(form, { id, from: null, to: null, cc: null, bcc: null, subject: '', body: null })
   isLoading.value = true
   try {
     const defaults = await invoiceService.sendDefaults(id)
     if (modalActive.value && form.id === id) {
-      Object.assign(form, defaults)
+      const { document, ...envelope } = defaults
+      documentDetails.value = document
+      Object.assign(form, envelope)
     }
   } catch {
     notificationStore.showNotification({

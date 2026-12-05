@@ -42,6 +42,16 @@ export interface SendInvoicePayload {
   bcc?: string | null
 }
 
+export interface InvoiceMailDefaults extends Omit<SendInvoicePayload, 'id'> {
+  document: {
+    number: string
+    balance: string
+    dueDate: string | null
+    attachPdf: boolean
+    paymentRecipients: Record<string, string>
+  }
+}
+
 export interface InvoiceStatusPayload {
   id: number
   status: string
@@ -99,7 +109,7 @@ export const invoiceService = {
     return data
   },
 
-  async sendDefaults(id: number): Promise<Omit<SendInvoicePayload, 'id'>> {
+  async sendDefaults(id: number): Promise<InvoiceMailDefaults> {
     const { data } = await client.get(`${API.INVOICES}/${id}/send/defaults`)
     return data
   },

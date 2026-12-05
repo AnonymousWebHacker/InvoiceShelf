@@ -78,7 +78,11 @@ The Yape button appears only when the invoice and recipient qualify for the pilo
 With module 1.0.12 or later, add other test customers in the same company with
 `YAPE_EMAIL_PILOT_ADDITIONAL_CUSTOMER_IDS` as a comma-separated list of IDs.
 The send dialog uses the company language for the default subject and stock
-message. Custom messages stay editable.
+message, and shows the invoice details and eligible Yape action before preview.
+Custom messages stay editable. To test delivery to a controlled inbox with
+module 1.0.13 or later, set `YAPE_EMAIL_PILOT_TEST_INVOICE_ID` and
+`YAPE_EMAIL_PILOT_TEST_RECIPIENT`. The override applies to one invoice; the
+company and customer must already be in the pilot.
 
 Optional official modules can add specialised features without making the core
 application heavier.
