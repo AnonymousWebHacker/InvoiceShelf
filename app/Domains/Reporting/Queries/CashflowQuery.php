@@ -7,6 +7,7 @@ use App\Domains\Purchases\Models\SupplierPayment;
 use App\Domains\Purchases\Models\SupplierRefund;
 use App\Domains\Receivables\Models\Payment;
 use App\Domains\Sales\Models\Invoice;
+use App\Support\MoneyConversion;
 use App\Support\ReportingPeriod;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -51,6 +52,7 @@ class CashflowQuery
             ->when($customerId, fn (Builder $query) => $query->whereCustomer($customerId));
 
         $payments = Payment::query()
+            ->select(['amount', 'exchange_rate'])
             ->whereBetween('payment_date', $span)
             ->whereCompany()
             ->when($customerId, fn (Builder $query) => $query->whereCustomer($customerId));
@@ -108,11 +110,15 @@ class CashflowQuery
         $sums = array_fill(0, count($period->buckets()), 0);
 
         // Plain rows: the models' appended attributes are not needed here
-        foreach ($query->toBase()->select([$dateColumn, $amountColumn])->cursor() as $row) {
+        foreach ($query->toBase()->addSelect([$dateColumn, $amountColumn])->cursor() as $row) {
             $index = $period->bucketIndex(substr((string) $row->{$dateColumn}, 0, 10));
 
             if ($index !== null) {
-                $sums[$index] += (int) $row->{$amountColumn};
+                $amount = $row->{$amountColumn};
+                if ($amount === null && isset($row->amount)) {
+                    $amount = MoneyConversion::toBaseMinor($row->amount, $row->exchange_rate ?: 1);
+                }
+                $sums[$index] += (int) $amount;
             }
         }
 

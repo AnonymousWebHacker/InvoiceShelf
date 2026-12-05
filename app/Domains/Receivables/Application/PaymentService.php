@@ -43,6 +43,14 @@ class PaymentService implements PaymentPdfDataProvider
         ?iterable $customFields = null,
     ): Payment {
         $payment = DB::transaction(function () use ($attributes, $allocations, $customFields): Payment {
+            $companyCurrency = CompanySetting::getSetting('currency', $attributes['company_id']);
+            $sameCurrency = (string) ($attributes['currency_id'] ?? '') === (string) $companyCurrency;
+
+            if ($companyCurrency !== null && $sameCurrency) {
+                $attributes['exchange_rate'] ??= 1;
+                $attributes['base_amount'] ??= $attributes['amount'];
+            }
+
             $payment = Payment::create($attributes);
             $payment->unique_hash = PublicToken::make();
 
@@ -57,8 +65,6 @@ class PaymentService implements PaymentPdfDataProvider
             $payment->save();
 
             $this->paymentAllocationService->replace($payment, $allocations);
-
-            $companyCurrency = CompanySetting::getSetting('currency', $payment->company_id);
 
             if ((string) $payment->currency_id !== $companyCurrency) {
                 $this->paymentExchangeRateRecorder->record($payment);
