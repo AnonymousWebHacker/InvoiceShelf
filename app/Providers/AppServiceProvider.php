@@ -112,6 +112,7 @@ class AppServiceProvider extends ServiceProvider
             'icon' => $data['icon'],
             'name' => $data['name'],
             'owner_only' => $data['owner_only'],
+            'company_profile' => $data['company_profile'] ?? false,
             'super_admin_only' => $data['super_admin_only'] ?? false,
             'ability' => $data['ability'],
             'any_abilities' => $data['any_abilities'] ?? [],

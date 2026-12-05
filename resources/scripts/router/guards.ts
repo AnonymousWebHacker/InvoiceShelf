@@ -66,6 +66,10 @@ export const authGuard: NavigationGuardWithThis<undefined> = (
     return
   }
 
+  if (to.meta.managesCompanyProfile && isAppLoaded && !userStore.currentUser?.can_manage_company_profile) {
+    return { name: 'dashboard' }
+  }
+
   // Guard 4: owner check
   if (to.meta.isOwner && isAppLoaded) {
     if (!currentUserIsOwner(userStore)) {

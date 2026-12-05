@@ -5,6 +5,7 @@ declare module 'vue-router' {
     requiresAuth?: boolean
     ability?: string | string[]
     isOwner?: boolean
+    managesCompanyProfile?: boolean
     isSuperAdmin?: boolean
     usesAdminBootstrap?: boolean
     redirectIfAuthenticated?: boolean

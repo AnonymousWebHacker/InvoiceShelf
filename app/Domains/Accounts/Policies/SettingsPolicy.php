@@ -18,8 +18,13 @@ class SettingsPolicy
 {
     use HandlesAuthorization;
 
+    public function manageCompanyProfile(User $user, Company $company): bool
+    {
+        return $this->manageCompany($user, $company) || $user->canManageCompanyProfile($company->id);
+    }
+
     /**
-     * Editing the company profile, its settings, or its mail configuration.
+     * Managing owner-only company settings.
      *
      * Declared without a return type, as found.
      */

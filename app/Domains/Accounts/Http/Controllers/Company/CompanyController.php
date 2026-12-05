@@ -43,7 +43,7 @@ class CompanyController extends Controller
     {
         $company = $this->companyFromHeader($request);
 
-        $this->authorize('manage company', $company);
+        $this->authorize('manage company profile', $company);
 
         $company->update($request->getCompanyPayload());
 
@@ -78,7 +78,7 @@ class CompanyController extends Controller
     {
         $company = $this->companyFromHeader($request);
 
-        $this->authorize('manage company', $company);
+        $this->authorize('manage company profile', $company);
 
         if ($this->removalRequested($request)) {
             $this->companyLogoManager->clear($company);

@@ -74,6 +74,7 @@ class AccountsServiceProvider extends ServiceProvider
             'transfer company ownership' => [CompanyPolicy::class, 'transferOwnership'],
             'delete company' => [CompanyPolicy::class, 'delete'],
             'manage company' => [SettingsPolicy::class, 'manageCompany'],
+            'manage company profile' => [SettingsPolicy::class, 'manageCompanyProfile'],
             'delete multiple users' => [UserPolicy::class, 'deleteMultiple'],
             'owner only' => [OwnerPolicy::class, 'managedByOwner'],
         ];

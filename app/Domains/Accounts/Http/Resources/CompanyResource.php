@@ -34,6 +34,11 @@ class CompanyResource extends JsonResource
             'name' => $company->name,
             'catalog_type' => $profile->get('catalog_type') ?: 'products',
             'has_yape_qr' => filled($profile->get('module.payment-gateway-manager.yape_qr')),
+            'yape_qr' => $this->when(
+                (int) $request->header('company') === $company->id
+                    && $request->user()?->canManageCompanyProfile($company->id),
+                fn () => $profile->get('module.payment-gateway-manager.yape_qr') ?: null
+            ),
             'vat_id' => $company->vat_id,
             'tax_id' => $company->tax_id,
             'logo' => $company->logo,

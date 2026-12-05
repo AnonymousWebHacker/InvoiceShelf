@@ -44,6 +44,7 @@ class UserResource extends JsonResource
             'updated_at' => $user->updated_at,
             'avatar' => $user->avatar,
             'is_owner' => $user->isOwner(),
+            'can_manage_company_profile' => $user->canManageCompanyProfile((int) $request->header('company')),
             'is_super_admin' => $user->isSuperAdmin(),
             'roles' => $user->roles,
             'formatted_created_at' => $user->formattedCreatedAt,

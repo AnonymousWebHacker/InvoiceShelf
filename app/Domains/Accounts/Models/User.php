@@ -555,6 +555,12 @@ class User extends Authenticatable implements HasMedia
         return $active && $this->id == $active->owner_id;
     }
 
+    public function canManageCompanyProfile(int $companyId): bool
+    {
+        return $this->isActingIn($companyId)
+            && ($this->isOwner() || $this->isAn('owner'));
+    }
+
     /**
      * Decide whether a navigation entry's requirements are met.
      *
@@ -574,6 +580,10 @@ class User extends Authenticatable implements HasMedia
 
         if (! empty($meta['super_admin_only'])) {
             return $this->isSuperAdmin();
+        }
+
+        if (! empty($meta['company_profile'])) {
+            return $this->canManageCompanyProfile((int) request()->header('company'));
         }
 
         if ($this->isOwner()) {

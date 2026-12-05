@@ -653,7 +653,10 @@ class Invoice extends Model implements HasMedia
      */
     protected function archivedPdfProperties(): array
     {
-        return ['pdf_attachments_applied' => app(InvoicePdfAttachments::class)->applyTo($this->company_id)];
+        return [
+            'pdf_attachments_applied' => app(InvoicePdfAttachments::class)->applyTo($this->company_id),
+            'billing_contact' => $this->billingContactFingerprint(),
+        ];
     }
 
     /**
@@ -665,7 +668,8 @@ class Invoice extends Model implements HasMedia
      */
     protected function archivedPdfIsCurrent(array $properties): bool
     {
-        return (bool) ($properties['pdf_attachments_applied'] ?? false) === app(InvoicePdfAttachments::class)->applyTo($this->company_id);
+        return (bool) ($properties['pdf_attachments_applied'] ?? false) === app(InvoicePdfAttachments::class)->applyTo($this->company_id)
+            && ($properties['billing_contact'] ?? null) === $this->billingContactFingerprint();
     }
 
     /**
@@ -702,15 +706,32 @@ class Invoice extends Model implements HasMedia
     }
 
     /**
-     * The contact's billing address block for print, or false when the contact
-     * has no billing address on file.
+     * The billing recipient and their contact details, with the configured address when available.
      */
     public function getCustomerBillingAddress(): string|false
     {
-        return $this->addressBlock(
-            $this->customer && (! $this->customer->billingAddress()->exists()),
-            'invoice_billing_address_format'
-        );
+        if (! $this->customer) {
+            return false;
+        }
+
+        $address = $this->customer->billingAddress
+            ? $this->getFormattedString(CompanySetting::getSetting('invoice_billing_address_format', $this->company_id))
+            : '';
+        $lines = [$this->customer->name, $this->customer->phone, $this->customer->email];
+        $addressText = html_entity_decode(strip_tags($address), ENT_QUOTES, 'UTF-8');
+
+        foreach (array_reverse($lines) as $value) {
+            if (filled($value) && ! str_contains($addressText, $value)) {
+                $address = e($value).'<br />'.$address;
+            }
+        }
+
+        return $address ?: false;
+    }
+
+    private function billingContactFingerprint(): string
+    {
+        return hash('sha256', serialize($this->customer?->only(['name', 'phone', 'email'])));
     }
 
     /**

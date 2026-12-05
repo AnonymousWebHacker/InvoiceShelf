@@ -81,7 +81,7 @@ const settingsRoutes: RouteRecordRaw[] = [
         name: 'settings.company-info',
         meta: {
           requiresAuth: true,
-          isOwner: true,
+          managesCompanyProfile: true,
         },
         component: () => import('./views/CompanyInfoView.vue'),
       },
@@ -90,7 +90,7 @@ const settingsRoutes: RouteRecordRaw[] = [
         name: 'settings.preferences',
         meta: {
           requiresAuth: true,
-          isOwner: true,
+          managesCompanyProfile: true,
         },
         component: () => import('./views/PreferencesView.vue'),
       },

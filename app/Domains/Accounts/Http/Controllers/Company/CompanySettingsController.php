@@ -58,7 +58,7 @@ class CompanySettingsController extends Controller
     {
         $company = Company::query()->find($request->header('company'));
 
-        $this->authorize('manage company', $company);
+        $this->authorize('manage company profile', $company);
 
         $submitted = $request->input('settings');
 
@@ -84,7 +84,7 @@ class CompanySettingsController extends Controller
     {
         $company = Company::query()->find($request->header('company'));
 
-        $this->authorize('manage company', $company);
+        $this->authorize('manage company profile', $company);
 
         return response()->json([
             'has_transactions' => $company->hasTransactions(),
