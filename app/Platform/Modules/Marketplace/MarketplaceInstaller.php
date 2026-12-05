@@ -583,8 +583,10 @@ class MarketplaceInstaller
 
     private function safeZipPath(string $name): bool
     {
-        return $name !== '' && ! str_contains($name, "\0") && ! str_starts_with($name, '/') && ! preg_match('/^[A-Za-z]:/', $name)
-            && ! str_contains($name, '\\') && ! array_intersect(['.', '..', ''], explode('/', $name)) && ! str_contains($name, '//');
+        $path = str_ends_with($name, '/') ? substr($name, 0, -1) : $name;
+
+        return $path !== '' && ! str_contains($name, "\0") && ! str_starts_with($name, '/') && ! preg_match('/^[A-Za-z]:/', $name)
+            && ! str_contains($name, '\\') && ! array_intersect(['.', '..', ''], explode('/', $path)) && ! str_contains($name, '//');
     }
 
     private function zipEntryIsSymlink(ZipArchive $zip, int $index): bool
