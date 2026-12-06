@@ -162,7 +162,7 @@ return [
     * uses the install (AGPL section 13). {version} becomes the running
     * version. A modified build points it at its own source.
     */
-    'source_url' => env('INVOICESHELF_SOURCE_URL', 'https://github.com/InvoiceShelf/InvoiceShelf/tree/{version}'),
+    'source_url' => env('INVOICESHELF_SOURCE_URL', 'https://github.com/AnonymousWebHacker/Saldar'),
 
     /*
     * Whether the app runs inside the official Docker image, which sets

@@ -72,7 +72,7 @@ async function saveBranding(): Promise<void> {
 
   try {
     await globalStore.updateGlobalSettings({ data, message: t('general.setting_updated') })
-    document.title = settings.admin_page_title || 'InvoiceShelf'
+    document.title = settings.admin_page_title || 'Saldar'
     themeFiles.value = {}
     resetThemes.value = {}
     uploadFields.value++
@@ -108,7 +108,7 @@ const showSidebarGroupLabels = computed<boolean>({
   >
     <form class="mt-8 max-w-lg space-y-5" @submit.prevent="saveBranding">
       <BaseInputGroup :label="$t('settings.appearance.service_name')">
-        <BaseInput v-model="serviceName" type="text" maxlength="100" placeholder="InvoiceShelf" />
+        <BaseInput v-model="serviceName" type="text" maxlength="100" placeholder="Saldar" />
       </BaseInputGroup>
       <label class="block space-y-2">
         <span class="block text-sm font-medium">{{ $t('settings.appearance.service_logo') }}</span>

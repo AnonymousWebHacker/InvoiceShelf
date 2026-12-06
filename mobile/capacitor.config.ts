@@ -19,7 +19,7 @@ import type { CapacitorConfig } from '@capacitor/cli'
  */
 const config: CapacitorConfig = {
   appId: 'com.invoiceshelf.app',
-  appName: 'InvoiceShelf',
+  appName: 'Saldar',
   webDir: 'www',
   server: {
     hostname: 'app.invoiceshelf.internal',

@@ -140,6 +140,6 @@ const showHeading = computed<boolean>(() => {
 const copyrightText = computed<string | null>(() => window.copyright_text ?? null)
 
 const themedLogo = useServiceLogo()
-const windowServiceName = window.service_name || 'InvoiceShelf'
+const windowServiceName = window.service_name || 'Saldar'
 const loginPageLogo = computed(() => themedLogo.value || window.login_page_logo)
 </script>

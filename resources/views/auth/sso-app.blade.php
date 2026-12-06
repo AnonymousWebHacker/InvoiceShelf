@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8">
-    <title>{{ $t('login.sign_in_with_sso') }} · {{ $admin_page_title ?: 'InvoiceShelf' }}</title>
+    <title>{{ $t('login.sign_in_with_sso') }} · {{ $admin_page_title ?: 'Saldar' }}</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="robots" content="noindex">
     @include('partials.site-favicon')
@@ -26,7 +26,7 @@
     <main class="relative flex min-h-screen flex-col items-center justify-center px-4 py-12 sm:px-6">
         <div class="mb-8 flex items-center justify-center gap-3">
             <img src="{{ $login_page_logo ? asset('storage/'.$login_page_logo) : asset('favicons/android-chrome-192x192.png') }}" alt="" class="h-10 w-10 rounded-lg">
-            <span class="text-xl font-semibold text-heading">InvoiceShelf</span>
+            <span class="text-xl font-semibold text-heading">{{ $admin_page_title ?: 'Saldar' }}</span>
         </div>
 
         <article class="w-full max-w-md rounded-xl border border-line-default bg-surface px-6 py-8 shadow-sm sm:px-10 sm:py-10">

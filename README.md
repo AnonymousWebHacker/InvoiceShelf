@@ -1,16 +1,16 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-dark.svg">
-    <img src="resources/static/img/logo-full.svg" alt="InvoiceShelf" width="232">
+    <source media="(prefers-color-scheme: dark)" srcset="resources/static/img/logo-horizontal-white.png">
+    <img src="resources/static/img/logo-full.svg" alt="Saldar" width="232">
   </picture>
 </p>
 
 <p align="center">
-  Open-source invoicing for people who want to own their business data.
+  Saldar is an open-source invoicing fork of InvoiceShelf.
 </p>
 
 <p align="center">
-  <a href="https://invoiceshelf.com/download"><strong>Download InvoiceShelf</strong></a>
+  <a href="https://invoiceshelf.com/download"><strong>Upstream downloads</strong></a>
   ·
   <a href="https://demo.invoiceshelf.com/"><strong>Try the live demo</strong></a>
   ·

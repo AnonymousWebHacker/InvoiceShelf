@@ -10,14 +10,14 @@
     @include('partials.site-favicon')
     <link rel="manifest" href="{{ route('site.manifest', [], false) }}">
     @unless ($installLogo)
-        <link rel="mask-icon" href="/favicons/safari-pinned-tab.svg" color="#4c3cd6">
+        <link rel="mask-icon" href="/favicons/safari-pinned-tab.svg" color="#1b3659">
         <meta name="msapplication-config" content="/favicons/browserconfig.xml">
     @endunless
     @if ($admin_page_title)
         <meta name="apple-mobile-web-app-title" content="{{ $admin_page_title }}">
     @endif
-    <meta name="msapplication-TileColor" content="#4c3cd6">
-    <meta name="theme-color" content="#1c1845">
+    <meta name="msapplication-TileColor" content="#1b3659">
+    <meta name="theme-color" content="#1b3659">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     @vite('resources/scripts/main.ts')

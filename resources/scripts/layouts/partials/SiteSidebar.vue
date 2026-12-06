@@ -25,7 +25,7 @@
           :class="isRail ? 'h-10 w-10' : sidebarLogo ? 'h-8 w-auto max-w-full' : serviceName ? 'h-7 w-auto max-w-16' : 'h-7 w-auto max-w-44'"
         />
         <MainLogoMark v-else-if="isRail || serviceName" class="w-8 h-8" />
-        <MainLogo v-else class="w-auto h-7 text-chrome-fg" />
+        <MainLogo v-else on-dark class="w-auto h-7 text-chrome-fg" />
         <span v-if="serviceName && !isRail && !sidebarLogo" class="ms-2 truncate font-semibold">{{ serviceName }}</span>
       </router-link>
       <button

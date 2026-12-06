@@ -1,4 +1,4 @@
-# InvoiceShelf mobile shell
+# Saldar mobile shell
 
 The iOS and Android shell around the thin client. There is no app source here:
 the whole UI is the same SPA the web serves, built by `vite.client.config.ts`
@@ -154,7 +154,7 @@ Regenerate every density into both native projects with:
 pnpm -C mobile run assets
 ```
 
-The brand plate is `#4a3dff`. The foreground leaves a wide margin on purpose:
+The brand plate is `#1b3659`. The foreground leaves a wide margin on purpose:
 a launcher may mask the adaptive icon to a circle and only the inner two
 thirds survives that, so a mark sized to fill the layer loses its corners.
 The generated PNGs are committed along with the sources.
