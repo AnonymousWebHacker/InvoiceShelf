@@ -9,7 +9,7 @@
     "
   >
     <div
-      :class="isRail ? 'flex-col justify-center gap-1 py-2' : sidebarLogo ? 'min-h-14 justify-between gap-2 ps-4 pe-2' : 'h-14 justify-between gap-2 pe-2 ps-5'"
+      :class="isRail ? 'flex-col justify-center gap-1 py-2' : sidebarLogo ? 'min-h-14 justify-between gap-2 ps-7 pe-2' : 'h-14 justify-between gap-2 pe-2 ps-5'"
       class="flex items-center shrink-0"
     >
       <router-link
