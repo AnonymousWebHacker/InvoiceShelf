@@ -1,4 +1,29 @@
 {
+  "page_help": { "recurring_invoices": "Programa facturas con la frecuencia que necesites y decide cuándo generarlas y enviarlas." },
+  "recurring_invoices": {
+    "recurring": "Recurrente",
+    "notify_creator": "Avisarme por correo",
+    "notify_creator_help": "Recibe un correo cuando se genere una factura o si falla su generación o envío.",
+    "last_run_failed": "Falló la última ejecución",
+    "pause": "Pausar",
+    "resume": "Reanudar",
+    "paused_message": "Factura recurrente pausada",
+    "resumed_message": "Factura recurrente reanudada",
+    "empty_description": "Programa una factura para un cobro periódico, como una mensualidad.",
+    "frequency": {
+      "label": "Frecuencia",
+      "every_day": "Cada día",
+      "every_2_weeks": "Cada dos semanas",
+      "every_month": "Cada mes",
+      "every_2_months": "Cada dos meses",
+      "every_quarter": "Cada trimestre",
+      "every_year": "Cada año",
+      "upcoming": "Próximas fechas"
+    },
+    "make_recurring": "Convertir en recurrente",
+    "no_generated_invoices": "Todavía no se han generado facturas",
+    "no_generated_invoices_description": "Aquí verás las facturas generadas por esta programación."
+  },
   "view_switcher": { "view": "Vista", "context_label": "{context}, vista {view}", "one_time": "Puntuales", "recurring": "Recurrentes" },
   "reminders": { "title": "Recordatorios de pago", "customer_pause": "Pausar recordatorios de pago", "customer_pause_desc": "No se enviarán recordatorios automáticos para las facturas de este cliente." },
   "administration": {
@@ -99,7 +124,7 @@
       "company_delete_error": "No se pudo eliminar la empresa."
     }
   },
-  "invoices": { "paid_status": "Estado de pago" },
+  "invoices": { "one_time": "Puntuales", "paid_status": "Estado de pago" },
   "members": { "edit_member": "Editar miembro", "updated_message": "Miembro actualizado" },
   "customers": { "full_name": "Nombre y apellidos", "applied": "Importe aplicado" },
   "payments": { "unapplied_credit": "Crédito sin aplicar" },

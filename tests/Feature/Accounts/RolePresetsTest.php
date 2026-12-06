@@ -216,6 +216,14 @@ describe('the super administrator', function () {
 
         expect(heldAbilities(presetCopy($this->company, 'owner')))->toBe(['view-invoice']);
 
+        $settings = [
+            ['link' => '/admin/settings/preferences'],
+            ['link' => '/admin/settings/tax-types'],
+        ];
+
+        expect(app(RolePresetService::class)
+            ->visibleSettingsMenu($settings, $this->admin))->toBe($settings);
+
         $member = presetMember($this->company, 'owner');
         Sanctum::actingAs($member, ['*']);
         $menu = getJson('api/v1/bootstrap', ['company' => $this->company->id])

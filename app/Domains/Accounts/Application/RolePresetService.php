@@ -55,6 +55,10 @@ class RolePresetService
 
     public function visibleSettingsMenu(array $menu, User $user): array
     {
+        if ($user->isSuperAdmin()) {
+            return $menu;
+        }
+
         $roleKeys = $user->roles()->pluck('roles.name')->map(RolePreset::keyFromRoleName(...))->filter();
         $owner = $user->isOwner() || $roleKeys->contains(RolePreset::OWNER);
         $presets = RolePreset::query()->whereIn('key', $owner ? [RolePreset::OWNER] : $roleKeys)->get();

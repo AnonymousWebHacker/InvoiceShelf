@@ -26,7 +26,7 @@
           </div>
           <div v-if="paymentLabel || documentDetails.attachPdf" class="flex flex-wrap gap-2 sm:col-span-3">
             <span v-if="paymentLabel" class="rounded-md bg-surface-secondary px-2 py-1">{{ paymentLabel }}</span>
-            <span class="rounded-md bg-surface-secondary px-2 py-1">PDF</span>
+            <span v-if="documentDetails.attachPdf" class="rounded-md bg-surface-secondary px-2 py-1">PDF</span>
           </div>
         </dl>
         <BaseInputGrid layout="one-column" class="col-span-7">
@@ -59,64 +59,6 @@
               @input="v$.to.$touch()"
             />
           </BaseInputGroup>
-
-          <BaseInputGroup
-            :label="$t('general.cc')"
-            :error="
-              v$.cc.$error ? (v$.cc.$errors[0]?.$message as string) : undefined
-            "
-          >
-            <BaseInput
-              v-model="form.cc"
-              type="text"
-              :invalid="v$.cc.$error"
-              @input="v$.cc.$touch()"
-            />
-          </BaseInputGroup>
-
-          <BaseInputGroup
-            :label="$t('general.bcc')"
-            :error="
-              v$.bcc.$error ? (v$.bcc.$errors[0]?.$message as string) : undefined
-            "
-          >
-            <BaseInput
-              v-model="form.bcc"
-              type="text"
-              :invalid="v$.bcc.$error"
-              @input="v$.bcc.$touch()"
-            />
-          </BaseInputGroup>
-
-          <BaseInputGroup
-            :label="$t('general.subject')"
-            required
-            :error="
-              v$.subject.$error
-                ? (v$.subject.$errors[0]?.$message as string)
-                : undefined
-            "
-          >
-            <BaseInput
-              v-model="form.subject"
-              type="text"
-              :invalid="v$.subject.$error"
-              @input="v$.subject.$touch()"
-            />
-          </BaseInputGroup>
-
-          <BaseInputGroup
-            :label="$t('general.body')"
-            required
-            :error="
-              v$.body.$error ? (v$.body.$errors[0]?.$message as string) : undefined
-            "
-          >
-            <BaseCustomInput
-              v-model="form.body"
-              :fields="invoiceMailFields"
-            />
-          </BaseInputGroup>
         </BaseInputGrid>
       </div>
 
@@ -133,7 +75,7 @@
 
         <BaseButton
           :loading="isLoading"
-          :disabled="isLoading"
+          :disabled="isLoading || !documentDetails"
           variant="primary"
           type="button"
           @click="submitForm"
@@ -191,7 +133,7 @@
 
         <BaseButton
           :loading="isLoading"
-          :disabled="isLoading"
+          :disabled="isLoading || !documentDetails"
           variant="primary"
           type="button"
           @click="submitForm"
@@ -223,13 +165,9 @@ interface InvoiceMailForm {
   id: number | string | null
   from: string | null
   to: string | null
-  cc: string | null
-  bcc: string | null
   subject: string
   body: string | null
 }
-
-type FieldType = 'customer' | 'customerCustom' | 'invoice' | 'invoiceCustom' | 'company'
 
 const modalStore = useModalStore()
 const notificationStore = useNotificationStore()
@@ -241,28 +179,16 @@ const templateUrl = ref<string>('')
 const isPreview = ref<boolean>(false)
 const documentDetails = ref<InvoiceMailDefaults['document'] | null>(null)
 const paymentLabel = computed(() => {
-  if (form.cc?.trim() || form.bcc?.trim()) return null
-
   const recipient = form.to?.trim().toLowerCase()
   return Object.entries(documentDetails.value?.paymentRecipients ?? {}).find(
     ([address]) => address.trim().toLowerCase() === recipient,
   )?.[1] ?? null
 })
 
-const invoiceMailFields = ref<FieldType[]>([
-  'customer',
-  'customerCustom',
-  'invoice',
-  'invoiceCustom',
-  'company',
-])
-
 const form = reactive<InvoiceMailForm>({
   id: null,
   from: null,
   to: null,
-  cc: null,
-  bcc: null,
   subject: '',
   body: null,
 })
@@ -284,18 +210,6 @@ const rules = computed(() => ({
     required: helpers.withMessage(t('validation.required'), required),
     email: helpers.withMessage(t('validation.email_incorrect'), email),
   },
-  cc: {
-    email: helpers.withMessage(t('validation.email_incorrect'), email),
-  },
-  bcc: {
-    email: helpers.withMessage(t('validation.email_incorrect'), email),
-  },
-  subject: {
-    required: helpers.withMessage(t('validation.required'), required),
-  },
-  body: {
-    required: helpers.withMessage(t('validation.required'), required),
-  },
 }))
 
 const v$ = useVuelidate(rules, form)
@@ -307,14 +221,14 @@ function cancelPreview(): void {
 async function setInitialData(): Promise<void> {
   const id = Number(modalStore.id)
   documentDetails.value = null
-  Object.assign(form, { id, from: null, to: null, cc: null, bcc: null, subject: '', body: null })
+  Object.assign(form, { id, from: null, to: null, subject: '', body: null })
   isLoading.value = true
   try {
     const defaults = await invoiceService.sendDefaults(id)
     if (modalActive.value && form.id === id) {
-      const { document, ...envelope } = defaults
+      const { document, from, to, subject, body } = defaults
       documentDetails.value = document
-      Object.assign(form, envelope)
+      Object.assign(form, { from, to, subject, body })
     }
   } catch {
     notificationStore.showNotification({
@@ -341,8 +255,6 @@ async function submitForm(): Promise<void> {
         id: form.id as number,
         from: form.from,
         to: form.to,
-        cc: form.cc,
-        bcc: form.bcc,
         subject: form.subject,
         body: form.body,
       })
@@ -357,8 +269,6 @@ async function submitForm(): Promise<void> {
       id: form.id as number,
       from: form.from,
       to: form.to,
-      cc: form.cc,
-      bcc: form.bcc,
       subject: form.subject,
       body: form.body,
     })
