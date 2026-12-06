@@ -9,24 +9,25 @@
     "
   >
     <div
-      :class="[isRail ? 'flex-col justify-center gap-1 py-2' : 'h-14 justify-between gap-2 pe-2 ps-5']"
+      :class="isRail ? 'flex-col justify-center gap-1 py-2' : sidebarLogo ? 'min-h-14 justify-between gap-1 px-2' : 'h-14 justify-between gap-2 pe-2 ps-5'"
       class="flex items-center shrink-0"
     >
       <router-link
         :to="homeLink"
         class="flex min-w-0 items-center rounded-md focus-visible:outline-2"
+        :class="{ 'flex-1': sidebarLogo && !isRail }"
         :aria-label="$t('navigation.dashboard')"
       >
         <img
           v-if="adminLogo"
           :src="adminLogo"
           alt=""
-          class="object-contain w-auto h-7"
-          :class="[isRail ? 'max-w-9' : serviceName && !themedLogo ? 'max-w-16' : 'max-w-44', themedLogo && !isRail && !isDarkTheme ? 'rounded bg-chrome-fg px-1' : '']"
+          class="object-contain"
+          :class="isRail ? 'h-7 w-auto max-w-9' : sidebarLogo ? 'h-auto w-full max-h-16' : serviceName ? 'h-7 w-auto max-w-16' : 'h-7 w-auto max-w-44'"
         />
         <MainLogoMark v-else-if="isRail || serviceName" class="w-8 h-8" />
         <MainLogo v-else class="w-auto h-7 text-chrome-fg" />
-        <span v-if="serviceName && !isRail && !themedLogo" class="ms-2 truncate font-semibold">{{ serviceName }}</span>
+        <span v-if="serviceName && !isRail && !sidebarLogo" class="ms-2 truncate font-semibold">{{ serviceName }}</span>
       </router-link>
       <button
         v-if="isDesktop"
@@ -143,7 +144,6 @@ import { useCompanyStore } from '@/scripts/stores/company.store'
 import { useBreakpoints } from '@/scripts/composables/use-breakpoints'
 import { useActiveMenuLink } from '@/scripts/composables/use-active-menu-link'
 import { assetUrl } from '@/scripts/config/runtime'
-import { isDarkTheme } from '@/scripts/composables/use-theme'
 import { useServiceLogo } from '@/scripts/composables/use-service-logo'
 import MainLogo from '@/scripts/components/icons/MainLogo.vue'
 import MainLogoMark from '@/scripts/components/icons/MainLogoMark.vue'
@@ -174,10 +174,10 @@ const showGroupLabels = computed<boolean>(() => {
 
 const serviceName = computed(() => globalStore.globalSettings?.admin_page_title)
 
-const themedLogo = useServiceLogo()
+const sidebarLogo = useServiceLogo('dark')
 
 const adminLogo = computed<string | false>(() => {
-  if (themedLogo.value && !isRail.value) return themedLogo.value
+  if (sidebarLogo.value && !isRail.value) return sidebarLogo.value
 
   if (globalStore.globalSettings?.admin_portal_logo) {
     return assetUrl('/storage/' + globalStore.globalSettings.admin_portal_logo)

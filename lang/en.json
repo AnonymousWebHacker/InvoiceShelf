@@ -1348,7 +1348,7 @@
       "install_icon_background_help": "Enter a hex color such as #1B3659, or leave blank for transparency.",
       "logo_light": "Light theme logo",
       "logo_dark": "Dark theme logo",
-      "theme_logo_help": "The theme logos appear on sign-in, the loading screen and the expanded sidebar.",
+      "theme_logo_help": "Sign-in and loading use the active theme. The expanded sidebar uses the dark theme logo.",
       "logo_requirements": "PNG, JPG or WebP, up to 1 MB and 2048 pixels per side.",
       "restore_logo": "Use default logo",
       "sidebar_group_labels": "Show additional sidebar group labels",
