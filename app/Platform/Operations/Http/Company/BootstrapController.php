@@ -142,8 +142,16 @@ class BootstrapController extends Controller
 
         BouncerFacade::refreshFor($user);
 
+        $abilities = $user->getAbilities();
+        if ($user->isSuperAdmin() && $user->isActingIn($company->id)) {
+            $abilities = collect($abilities->all())
+                ->concat(collect(config('abilities.abilities'))->map(fn (array $entry) => ['name' => $entry['ability']]))
+                ->unique('name')
+                ->values();
+        }
+
         return array_merge($this->envelope($user, $currency), [
-            'current_user_abilities' => $user->getAbilities(),
+            'current_user_abilities' => $abilities,
             'companies' => CompanyResource::collection($memberships),
             'current_company' => new CompanyResource($company),
             'current_company_settings' => $companySettings,

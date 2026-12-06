@@ -2,13 +2,16 @@
 
 namespace App\Providers;
 
+use App\Domains\Accounts\Models\User;
 use App\Platform\Operations\Demo\DemoMode;
 use App\Platform\Operations\Installation\Application\InstallationState;
 use App\Platform\Persistence\ModelIdentityMap;
 use App\Support\Bouncer\BouncerDefaultScope;
 use App\Support\Urls\CustomerUrl;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -44,6 +47,25 @@ class AppServiceProvider extends ServiceProvider
         CustomerUrl::trustPortalHosts();
 
         ModelIdentityMap::enforce();
+
+        // Resolve catalogue abilities independently of company role presets.
+        // Policy checks (view, update, delete, etc.) still run normally.
+        $companyAbilities = array_column(config('abilities.abilities'), 'model', 'ability');
+        Gate::before(function ($user, string $ability, array $arguments) use ($companyAbilities): ?bool {
+            if (! ($user instanceof User) || ! $user->isSuperAdmin() || ! array_key_exists($ability, $companyAbilities)) {
+                return null;
+            }
+
+            $subject = $arguments[0] ?? null;
+            $model = $subject instanceof Model ? $subject::class : $subject;
+            if ($model !== null && $model !== $companyAbilities[$ability]) {
+                return null;
+            }
+
+            $company = BouncerModels::scope()->get();
+
+            return $company !== null && $user->isActingIn((int) $company) ? true : null;
+        });
 
         Factory::guessFactoryNamesUsing(
             fn (string $model): string => 'Database\\Factories\\'.class_basename($model).'Factory'

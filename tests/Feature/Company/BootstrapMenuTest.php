@@ -54,6 +54,24 @@ test('sales and purchases each expose four primary destinations', function () {
         ->toBe(['Supplier', 'Bill', 'Expenses', 'SupplierPayment']);
 });
 
+test('a platform administrator can open company views without owner grants', function () {
+    $company = User::findOrFail(1)->companies()->firstOrFail();
+    $user = User::factory()->create(['role' => 'super admin']);
+    $user->companies()->attach($company->id);
+    Sanctum::actingAs($user, ['*']);
+    $this->withHeaders(['company' => $company->id]);
+
+    $bootstrap = $this->getJson('/api/v1/bootstrap')->assertOk();
+
+    expect(collect($bootstrap->json('main_menu'))->pluck('name')->all())
+        ->toContain('Estimates', 'Supplier', 'Bill', 'Expenses', 'SupplierPayment');
+    expect(collect($bootstrap->json('current_user_abilities'))->pluck('name')->all())
+        ->toContain('view-estimate', 'view-expense');
+
+    $this->getJson('/api/v1/estimates')->assertOk();
+    $this->getJson('/api/v1/expenses')->assertOk();
+});
+
 test('secondary purchase permissions keep their parent navigation accessible', function (string $ability, string $model, array $expected) {
     $company = User::findOrFail(1)->companies()->firstOrFail();
     $user = User::factory()->create(['role' => 'customer']);
