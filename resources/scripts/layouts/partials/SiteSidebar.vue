@@ -23,7 +23,7 @@
           :src="adminLogo"
           alt=""
           class="object-contain"
-          :class="isRail ? 'h-10 w-10' : sidebarLogo ? 'h-auto w-11/12 max-h-16' : serviceName ? 'h-7 w-auto max-w-16' : 'h-7 w-auto max-w-44'"
+          :class="isRail ? 'h-10 w-10' : sidebarLogo ? 'h-auto w-[82.5%] max-h-16' : serviceName ? 'h-7 w-auto max-w-16' : 'h-7 w-auto max-w-44'"
         />
         <MainLogoMark v-else-if="isRail || serviceName" class="w-8 h-8" />
         <MainLogo v-else class="w-auto h-7 text-chrome-fg" />
