@@ -10,11 +10,11 @@ use function Pest\Laravel\getJson;
  * the link to the running version's source code (AGPL section 13). A host may
  * rename or hide the first; the second is always offered.
  */
-test('mail says powered by InvoiceShelf unless the host says otherwise', function () {
+test('mail says powered by Saldar unless the host says otherwise', function () {
     expect(view('emails.partials.powered-by')->render())
         ->toContain('Powered by')
-        ->toContain('href="https://invoiceshelf.com"')
-        ->toContain('>InvoiceShelf</a>');
+        ->toContain('href="https://github.com/AnonymousWebHacker/Saldar"')
+        ->toContain('>Saldar</a>');
 
     config([
         'invoiceshelf.powered_by.name' => 'Acme Hosting',
@@ -35,7 +35,7 @@ test('a white-label install sends mail without the line', function () {
 test('the thin client learns the line and the source link from the manifest', function () {
     $manifest = getJson('/api/v1/app/client-manifest')->assertOk();
 
-    expect($manifest->json('branding.powered_by'))->toBe(['name' => 'InvoiceShelf', 'url' => 'https://invoiceshelf.com'])
+    expect($manifest->json('branding.powered_by'))->toBe(['name' => 'Saldar', 'url' => 'https://github.com/AnonymousWebHacker/Saldar'])
         ->and($manifest->json('source_url'))->toBe(PoweredBy::sourceUrl());
 
     config(['invoiceshelf.powered_by.enabled' => false]);
@@ -43,10 +43,10 @@ test('the thin client learns the line and the source link from the manifest', fu
     expect(getJson('/api/v1/app/client-manifest')->json('branding.powered_by'))->toBeNull();
 });
 
-test('the source link points at the version that is running', function () {
+test('the source link points at the fork and supports versioned overrides', function () {
     $version = trim(File::get(base_path('version.md')));
 
-    expect(PoweredBy::sourceUrl())->toBe("https://github.com/InvoiceShelf/InvoiceShelf/tree/{$version}");
+    expect(PoweredBy::sourceUrl())->toBe('https://github.com/AnonymousWebHacker/Saldar');
 
     config(['invoiceshelf.source_url' => 'https://git.example/fork/archive/{version}.tar.gz']);
 

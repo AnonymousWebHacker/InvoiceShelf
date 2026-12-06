@@ -25,7 +25,7 @@ final class PdfMetadata
             'Title' => $title,
             'Subject' => $subject,
             'Author' => $company?->name,
-            'Creator' => config('app.name', 'InvoiceShelf'),
+            'Creator' => config('app.name', 'Saldar'),
         ], fn ($value) => is_string($value) && $value !== '');
     }
 }

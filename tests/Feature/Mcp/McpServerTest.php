@@ -122,7 +122,7 @@ test('a connection works end to end in the company it was granted', function () 
         'protocolVersion' => McpTesting::PROTOCOL,
         'capabilities' => (object) [],
         'clientInfo' => ['name' => 'test', 'version' => '1'],
-    ])->assertOk()->assertJsonPath('result.serverInfo.name', 'InvoiceShelf');
+    ])->assertOk()->assertJsonPath('result.serverInfo.name', 'Saldar');
 
     $tools = McpTesting::rpc($this, $token, 'tools/list')->assertOk()->json('result.tools');
     expect(collect($tools)->pluck('name'))->toContain('get_company_context');

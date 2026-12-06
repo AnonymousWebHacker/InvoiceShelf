@@ -51,9 +51,9 @@ use Laravel\Mcp\Server\Attributes\Name;
  * Which tools a client sees depends on its connection (read-only or not) and
  * on the user's role in the bound company; see McpTool::shouldRegister().
  */
-#[Name('InvoiceShelf')]
+#[Name('Saldar')]
 #[Instructions(<<<'TEXT'
-    You are connected to one company in InvoiceShelf, an invoicing application,
+    You are connected to one company in Saldar, an invoicing application,
     acting for the user who approved this connection. Every tool works in that
     company only; there is no way to choose another one. Start with
     get_company_context to learn the company's currency, tax setup and what this

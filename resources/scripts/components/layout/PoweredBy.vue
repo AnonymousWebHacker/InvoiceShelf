@@ -4,13 +4,13 @@ import { poweredBy } from '@/scripts/utils/branding'
 
 /**
  * "Powered by" and the host's name, linked, or nothing on a white-label
- * install. With `logo`, the InvoiceShelf mark stands in for the name, but
- * only for InvoiceShelf itself: a host with its own name gets it in text.
+ * install. With `logo`, the Saldar mark stands in for the name, but
+ * only for Saldar itself: a host with its own name gets it in text.
  */
 const props = withDefaults(defineProps<{ logo?: string | null }>(), { logo: null })
 
 const brand = poweredBy()
-const showLogo = computed<boolean>(() => props.logo !== null && brand?.name === 'InvoiceShelf')
+const showLogo = computed<boolean>(() => props.logo !== null && brand?.name === 'Saldar')
 </script>
 
 <template>

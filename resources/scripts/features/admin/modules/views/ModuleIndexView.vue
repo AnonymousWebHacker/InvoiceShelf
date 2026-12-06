@@ -12,7 +12,7 @@
         <div>
           <h2 class="text-heading text-lg font-medium">Marketplace access</h2>
           <p class="mt-1 text-sm text-muted">
-            Pair this InvoiceShelf instance with your marketplace account. The device credential stays encrypted on this server.
+            Pair this Saldar instance with your marketplace account. The device credential stays encrypted on this server.
           </p>
           <div v-if="pairingCode" class="mt-4 space-y-1 text-sm text-body">
             <p>Enter code <strong>{{ pairingCode.user_code }}</strong> at the marketplace verification page.</p>

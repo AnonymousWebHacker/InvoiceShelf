@@ -186,6 +186,13 @@ export function createAppI18n(
     locale: 'en',
     fallbackLocale: 'en',
     globalInjection: true,
+    postTranslation(message, key) {
+      if (key.startsWith('announcements.') || key.endsWith('.announcement_from_feed')) {
+        return message
+      }
+
+      return message.replace(/\bInvoiceShelf\b/g, 'Saldar')
+    },
     messages: messages as I18nOptions['messages'],
   }
 
