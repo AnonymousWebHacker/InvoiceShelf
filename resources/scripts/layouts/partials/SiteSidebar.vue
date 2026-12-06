@@ -9,13 +9,13 @@
     "
   >
     <div
-      :class="isRail ? 'flex-col justify-center gap-1 py-2' : sidebarLogo ? 'min-h-14 justify-between gap-1 px-2' : 'h-14 justify-between gap-2 pe-2 ps-5'"
+      :class="isRail ? 'flex-col justify-center gap-1 py-2' : sidebarLogo ? 'relative min-h-14 justify-center px-12' : 'h-14 justify-between gap-2 pe-2 ps-5'"
       class="flex items-center shrink-0"
     >
       <router-link
         :to="homeLink"
         class="flex min-w-0 items-center rounded-md focus-visible:outline-2"
-        :class="{ 'flex-1': sidebarLogo && !isRail }"
+        :class="{ 'justify-center': sidebarLogo && !isRail }"
         :aria-label="$t('navigation.dashboard')"
       >
         <img
@@ -34,6 +34,7 @@
         v-tooltip="{ content: isRail ? $t('navigation.expand_sidebar') : $t('navigation.collapse_sidebar'), placement: flipPlacement('right') }"
         type="button"
         class="flex items-center justify-center w-9 h-9 transition-colors rounded-lg shrink-0 text-chrome-muted hover:text-chrome-fg hover:bg-chrome-hover"
+        :class="{ 'absolute end-2 top-1/2 -translate-y-1/2': sidebarLogo && !isRail }"
         :aria-label="isRail ? $t('navigation.expand_sidebar') : $t('navigation.collapse_sidebar')"
         @click="globalStore.toggleSidebarCollapse()"
       >
