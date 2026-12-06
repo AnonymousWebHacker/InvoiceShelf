@@ -23,7 +23,7 @@
           :src="adminLogo"
           alt=""
           class="object-contain"
-          :class="isRail ? 'h-7 w-auto max-w-9' : sidebarLogo ? 'h-auto w-full max-h-16' : serviceName ? 'h-7 w-auto max-w-16' : 'h-7 w-auto max-w-44'"
+          :class="isRail ? 'h-10 w-10' : sidebarLogo ? 'h-auto w-full max-h-16' : serviceName ? 'h-7 w-auto max-w-16' : 'h-7 w-auto max-w-44'"
         />
         <MainLogoMark v-else-if="isRail || serviceName" class="w-8 h-8" />
         <MainLogo v-else class="w-auto h-7 text-chrome-fg" />
@@ -177,11 +177,16 @@ const serviceName = computed(() => globalStore.globalSettings?.admin_page_title)
 const sidebarLogo = useServiceLogo('dark')
 
 const adminLogo = computed<string | false>(() => {
-  if (sidebarLogo.value && !isRail.value) return sidebarLogo.value
+  if (isRail.value) {
+    const icon = globalStore.globalSettings?.service_logo_sidebar
+    if (icon) return assetUrl('/storage/' + icon)
+  } else if (sidebarLogo.value) {
+    return sidebarLogo.value
+  }
 
   if (globalStore.globalSettings?.admin_portal_logo) {
     return assetUrl('/storage/' + globalStore.globalSettings.admin_portal_logo)
   }
-  return false
+  return sidebarLogo.value || false
 })
 </script>

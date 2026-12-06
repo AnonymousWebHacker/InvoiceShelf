@@ -54,6 +54,7 @@
       "install_icon_background_help": "Escribe un color hexadecimal como #1B3659 o deja el campo vacío para usar transparencia.",
       "logo_light": "Logotipo para tema claro",
       "logo_dark": "Logotipo para tema oscuro",
+      "logo_sidebar": "Icono de la barra lateral recogida",
       "theme_logo_help": "El inicio de sesión y la pantalla de carga usan el tema activo. El menú lateral expandido usa el logotipo del tema oscuro.",
       "logo_requirements": "PNG, JPG o WebP, hasta 1 MB y 2048 píxeles por lado.",
       "restore_logo": "Usar logotipo predeterminado",

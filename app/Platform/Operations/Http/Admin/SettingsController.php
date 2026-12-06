@@ -46,11 +46,11 @@ class SettingsController extends Controller
             $settings['login_page_logo'] = $path;
         }
 
-        foreach (['light', 'dark'] as $theme) {
-            if ($request->hasFile('logo_'.$theme)) {
-                $path = $request->file('logo_'.$theme)->store('branding', 'public');
+        foreach (['light', 'dark', 'sidebar'] as $variant) {
+            if ($request->hasFile('logo_'.$variant)) {
+                $path = $request->file('logo_'.$variant)->store('branding', 'public');
                 abort_if($path === false, 500);
-                $settings['service_logo_'.$theme] = $path;
+                $settings['service_logo_'.$variant] = $path;
             }
         }
 

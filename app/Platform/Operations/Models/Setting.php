@@ -35,6 +35,7 @@ class Setting extends Model
         'install_icon_background',
         'service_logo_light',
         'service_logo_dark',
+        'service_logo_sidebar',
         'login_page_logo',
         'login_page_heading',
         'login_page_description',

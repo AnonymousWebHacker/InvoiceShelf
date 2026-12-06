@@ -18,18 +18,18 @@ const currentLogo = computed(() => {
   return path && !removeLogo.value ? assetUrl('/storage/' + path) : null
 })
 
-const themes = ['light', 'dark'] as const
-type LogoTheme = typeof themes[number]
-const themeFiles = ref<Partial<Record<LogoTheme, File>>>({})
-const resetThemes = ref<Partial<Record<LogoTheme, boolean>>>({})
+const logoVariants = ['light', 'dark', 'sidebar'] as const
+type LogoVariant = typeof logoVariants[number]
+const themeFiles = ref<Partial<Record<LogoVariant, File>>>({})
+const resetThemes = ref<Partial<Record<LogoVariant, boolean>>>({})
 const uploadFields = ref(0)
 
-function selectThemeLogo(theme: LogoTheme, event: Event): void {
+function selectThemeLogo(theme: LogoVariant, event: Event): void {
   themeFiles.value[theme] = (event.target as HTMLInputElement).files?.[0]
   if (themeFiles.value[theme]) resetThemes.value[theme] = false
 }
 
-function storedThemeLogo(theme: LogoTheme): string | null {
+function storedThemeLogo(theme: LogoVariant): string | null {
   const path = globalStore.globalSettings?.[`service_logo_${theme}`]
   return path && !resetThemes.value[theme] ? assetUrl('/storage/' + path) : null
 }
@@ -51,13 +51,13 @@ async function saveBranding(): Promise<void> {
     settings.admin_portal_logo = null
     settings.login_page_logo = null
   }
-  for (const theme of themes) {
+  for (const theme of logoVariants) {
     if (resetThemes.value[theme]) settings[`service_logo_${theme}`] = null
   }
 
   const uploads = new FormData()
   if (logo.value) uploads.append('service_logo', logo.value)
-  for (const theme of themes) {
+  for (const theme of logoVariants) {
     const file = themeFiles.value[theme]
     if (file) uploads.append(`logo_${theme}`, file)
   }
@@ -122,10 +122,10 @@ const showSidebarGroupLabels = computed<boolean>({
       </BaseInputGroup>
       <p class="text-xs text-muted">{{ $t('settings.appearance.theme_logo_help') }}</p>
       <div :key="uploadFields" class="grid gap-4 sm:grid-cols-2">
-        <div v-for="theme in themes" :key="theme" class="min-w-0 space-y-2">
+        <div v-for="theme in logoVariants" :key="theme" class="min-w-0 space-y-2">
           <label class="block space-y-2">
             <span class="block text-sm font-medium">{{ $t(`settings.appearance.logo_${theme}`) }}</span>
-            <img v-if="storedThemeLogo(theme)" :src="storedThemeLogo(theme) ?? undefined" alt="" class="h-12 w-full rounded-md object-contain p-1" :class="theme === 'dark' ? 'bg-chrome-lit' : 'bg-chrome-fg'" />
+            <img v-if="storedThemeLogo(theme)" :src="storedThemeLogo(theme) ?? undefined" alt="" class="h-12 w-full rounded-md object-contain p-1" :class="theme === 'light' ? 'bg-chrome-fg' : 'bg-chrome-lit'" />
             <input type="file" accept="image/png,image/jpeg,image/webp" class="block w-full text-sm" @change="selectThemeLogo(theme, $event)" />
           </label>
           <BaseButton v-if="storedThemeLogo(theme) && !themeFiles[theme]" type="button" variant="primary-outline" @click="resetThemes[theme] = true">
